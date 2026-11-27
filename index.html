@@ -404,9 +404,25 @@
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-blue-300 mb-1">2. Phiên bản Mô hình Gemini AI (Mặc định: gemini-3.8):</label>
-          <input type="text" id="cfg-gemini-model" value="gemini-3.8" placeholder="gemini-3.8" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-xs font-mono text-blue-300 focus:outline-none focus:border-blue-400">
-          <p class="text-[11px] text-slate-400 mt-1">Hệ thống mặc định kết nối <code>gemini-3.8</code>; bạn có thể sửa trực tiếp mã model tại đây khi cần.</p>
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-xs font-bold text-blue-300">2. Phiên bản Mô hình Gemini AI (Tự động dự phòng nếu quá tải):</label>
+            <button type="button" onclick="scanAvailableModels()" id="btn-scan-models" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold flex items-center gap-1">
+              <span>🔍 Dò Model khả dụng</span>
+            </button>
+          </div>
+          <div class="flex gap-2">
+            <select id="cfg-gemini-model" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-xs font-mono text-blue-300 focus:outline-none focus:border-blue-400">
+              <option value="AUTO">✨ TỰ ĐỘNG CHỌN MODEL SẴN SÀNG NHẤT (Khuyên dùng)</option>
+              <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+              <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
+              <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+              <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+              <option value="gemini-2.0-flash-lite">gemini-2.0-flash-lite</option>
+            </select>
+          </div>
+          <div id="model-scan-result" class="mt-1.5 text-[11px] text-slate-400">
+            Chế độ <strong>TỰ ĐỘNG</strong> sẽ dò trực tiếp danh sách model mà API Key của bạn được cấp quyền và tự chuyển đổi nếu 1 model bị quá tải.
+          </div>
         </div>
 
         <div>
@@ -890,6 +906,113 @@ return ans.toString();`,
     }
     function closeGeminiGeneratorModal() { document.getElementById('gemini-modal').classList.add('hidden'); }
 
+
+    // ==================== HÀM GỌI GEMINI THÔNG MINH (TỰ DÒ MODEL & DỰ PHÒNG 503/404) ====================
+    async function fetchSupportedModelsForKey(apiKey) {
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+        if (!res.ok) return [];
+        const data = await res.json();
+        const models = (data.models || [])
+          .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+          .map(m => m.name.replace(/^models\//, ''));
+        // Lọc các dòng gemini phù hợp sinh JSON (loại bỏ embedding, vision-only, imagen, tts, aqa)
+        const textModels = models.filter(name =>
+          name.startsWith('gemini-') &&
+          !name.includes('embedding') &&
+          !name.includes('imagen') &&
+          !name.includes('tts') &&
+          !name.includes('aqa') &&
+          !name.includes('robotics')
+        );
+        // Sắp xếp ưu tiên: flash-lite / flash mới nhất -> pro -> các bản khác
+        const priority = [
+          'gemini-2.5-flash',
+          'gemini-2.5-flash-lite',
+          'gemini-3-flash-preview',
+          'gemini-3.1-flash-lite-preview',
+          'gemini-2.0-flash',
+          'gemini-2.0-flash-lite',
+          'gemini-2.5-pro',
+          'gemini-3.1-pro-preview',
+          'gemini-flash-latest',
+          'gemini-pro-latest'
+        ];
+        textModels.sort((a, b) => {
+          const ia = priority.indexOf(a);
+          const ib = priority.indexOf(b);
+          if (ia !== -1 && ib !== -1) return ia - ib;
+          if (ia !== -1) return -1;
+          if (ib !== -1) return 1;
+          return b.localeCompare(a);
+        });
+        return textModels;
+      } catch (e) {
+        return [];
+      }
+    }
+
+    async function scanAvailableModels() {
+      const apiKey = document.getElementById('cfg-gemini-key').value.trim();
+      const statusDiv = document.getElementById('model-scan-result');
+      const selectEl = document.getElementById('cfg-gemini-model');
+      if (!apiKey) {
+        statusDiv.innerHTML = '<span class="text-rose-400">⚠️ Vui lòng dán API Key vào ô số 1 trước khi bấm Dò Model!</span>';
+        return;
+      }
+      statusDiv.innerHTML = '<span class="text-amber-300">⏳ Đang kết nối máy chủ Google để kiểm tra danh sách Model khả dụng cho Key của bạn...</span>';
+      const available = await fetchSupportedModelsForKey(apiKey);
+      if (available.length === 0) {
+        statusDiv.innerHTML = '<span class="text-rose-400">❌ Không lấy được danh sách model (Kiểm tra lại API Key hoặc mạng).</span>';
+        return;
+      }
+      selectEl.innerHTML = `<option value="AUTO">✨ TỰ ĐỘNG XOAY VÒNG (${available.length} model khả dụng)</option>` +
+        available.map(m => `<option value="${m}">${m}</option>`).join('');
+      statusDiv.innerHTML = `<span class="text-emerald-400">✅ Tìm thấy <strong>${available.length}</strong> model hoạt động trên Key này: <code>${available.slice(0, 4).join(', ')}</code>...</span>`;
+    }
+
+    async function callGeminiWithSmartFallback(apiKey, promptText, temperature = 0.7, onStatusUpdate = null) {
+      const preferred = (localStorage.getItem('lc_gemini_model') || 'AUTO').trim();
+      let candidateModels = await fetchSupportedModelsForKey(apiKey);
+      if (candidateModels.length === 0) {
+        candidateModels = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash', 'gemini-2.5-pro', 'gemini-flash-latest'];
+      }
+      if (preferred && preferred !== 'AUTO') {
+        candidateModels = [preferred, ...candidateModels.filter(m => m !== preferred)];
+      }
+
+      let lastError = '';
+      for (let i = 0; i < candidateModels.length; i++) {
+        const modelName = candidateModels[i];
+        if (onStatusUpdate) {
+          onStatusUpdate(`Đang thử kết nối mô hình <strong>${modelName}</strong> (${i + 1}/${candidateModels.length})...`);
+        }
+        try {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: promptText }] }],
+              generationConfig: { responseMimeType: 'application/json', temperature }
+            })
+          });
+          const data = await res.json();
+          if (res.ok && data.candidates?.[0]?.content?.parts?.[0]?.text) {
+            return { text: data.candidates[0].content.parts[0].text, usedModel: modelName };
+          }
+          lastError = `[${modelName}]: ${data.error?.message || ('HTTP ' + res.status)}`;
+          // Nếu lỗi API Key không hợp lệ (400/403 API_KEY_INVALID) thì dừng ngay không cần thử model khác
+          if (lastError.includes('API key not valid') || lastError.includes('API_KEY_INVALID')) {
+            throw new Error('API Key không hợp lệ! Vui lòng kiểm tra lại mã Key trong Google AI Studio.');
+          }
+        } catch (err) {
+          if (err.message.includes('API Key không hợp lệ')) throw err;
+          lastError = `[${modelName}]: ${err.message}`;
+        }
+      }
+      throw new Error('Tất cả mô hình đều đang bận hoặc không khả dụng. Chi tiết cuối: ' + lastError);
+    }
+
     async function generateExamWithGemini() {
       const apiKey = (localStorage.getItem('lc_gemini_api_key') || '').trim();
       if (!apiKey) {
@@ -941,20 +1064,14 @@ YÊU CẦU QUAN TRỌNG VỀ ĐỊNH DẠNG JSON TRẢ VỀ (Chỉ trả về JS
 }
 Mỗi câu phải có ĐÚNG 10 test cases trong mảng "tests" (bao gồm cả test ví dụ, test biên và test lớn), và "output" của từng test phải khớp chính xác với thuật toán trong "referenceJs".`;
 
+      const loadingTextEl = loadingBar.querySelector('p');
       try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(localStorage.getItem('lc_gemini_model') || 'gemini-3.8')}:generateContent?key=${encodeURIComponent(apiKey)}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: promptText }] }],
-            generationConfig: { responseMimeType: 'application/json', temperature: 0.7 }
-          })
-        });
-
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error?.message || 'Lỗi kết nối Gemini API');
-
-        const rawJsonText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        const { text: rawJsonText, usedModel } = await callGeminiWithSmartFallback(
+          apiKey,
+          promptText,
+          0.7,
+          (msg) => { if (loadingTextEl) loadingTextEl.innerHTML = msg; }
+        );
         const generatedExam = JSON.parse(rawJsonText);
 
         if (!generatedExam.problems || generatedExam.problems.length !== 5) {
@@ -981,7 +1098,7 @@ Mỗi câu phải có ĐÚNG 10 test cases trong mảng "tests" (bao gồm cả 
         saveAppState(next);
 
         closeGeminiGeneratorModal();
-        alert(`🎉 Gemini AI đã sinh thành công "${generatedExam.title}" kèm 50 Test Case chấm tự động!`);
+        alert(`🎉 Thành công qua mô hình [${usedModel}]!\nĐã sinh đề "${generatedExam.title}" kèm 50 Test Case chấm tự động!`);
       } catch (err) {
         alert('Không thể sinh đề từ Gemini AI: ' + err.message);
       } finally {
@@ -1142,16 +1259,13 @@ Trả về JSON thuần theo mẫu:
   ]
 }`;
         try {
-          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(localStorage.getItem('lc_gemini_model') || 'gemini-3.8')}:generateContent?key=${encodeURIComponent(apiKey)}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: judgePrompt }] }],
-              generationConfig: { responseMimeType: 'application/json', temperature: 0.1 }
-            })
-          });
-          const data = await res.json();
-          const parsed = JSON.parse(data.candidates?.[0]?.content?.parts?.[0]?.text || '{}');
+          const { text: judgeRaw } = await callGeminiWithSmartFallback(
+            apiKey,
+            judgePrompt,
+            0.1,
+            (msg) => { consoleBox.innerHTML = `<p class="text-indigo-300 animate-pulse">⏳ ${msg}</p>`; }
+          );
+          const parsed = JSON.parse(judgeRaw || '{}');
           return parsed.results || [];
         } catch (err) {
           consoleBox.innerHTML = `<p class="text-rose-400">Lỗi khi chấm bằng AI Judge: ${err.message}</p>`;
@@ -1251,14 +1365,17 @@ Trả về JSON thuần theo mẫu:
     // ==================== CÀI ĐẶT API KEY & FIREBASE ====================
     function openSettingsModal() {
       document.getElementById('cfg-gemini-key').value = localStorage.getItem('lc_gemini_api_key') || '';
-      document.getElementById('cfg-gemini-model').value = localStorage.getItem('lc_gemini_model') || 'gemini-3.8';
+      const savedM = localStorage.getItem('lc_gemini_model') || 'AUTO';
+      const selM = document.getElementById('cfg-gemini-model');
+      if (![...selM.options].some(o => o.value === savedM)) { selM.innerHTML += `<option value="${savedM}">${savedM}</option>`; }
+      selM.value = savedM;
       document.getElementById('cfg-firebase-url').value = localStorage.getItem('lc_hsg_fb_url') || '';
       document.getElementById('settings-modal').classList.remove('hidden');
     }
     function closeSettingsModal() { document.getElementById('settings-modal').classList.add('hidden'); }
     function saveAllSettings() {
       localStorage.setItem('lc_gemini_api_key', document.getElementById('cfg-gemini-key').value.trim());
-      localStorage.setItem('lc_gemini_model', document.getElementById('cfg-gemini-model').value.trim() || 'gemini-3.8');
+      localStorage.setItem('lc_gemini_model', document.getElementById('cfg-gemini-model').value.trim() || 'AUTO');
       localStorage.setItem('lc_hsg_fb_url', document.getElementById('cfg-firebase-url').value.trim());
       initFirebaseSync();
       closeSettingsModal();
