@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hệ Thống Luyện Thi HSG Tin Học THCS (Thang 20 Điểm - Chuẩn Cấu Trúc)</title>
+  <title>Hệ Thống Luyện Thi HSG Tin Học THCS - Chuẩn Ma Trận 20 Điểm</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -25,58 +25,38 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- ==================== THANH THÔNG BÁO TOAST THAY CHO ALERT() ==================== -->
-  <div id="toast-container" class="fixed bottom-4 right-4 z-[100] flex flex-col gap-2 max-w-md pointer-events-none"></div>
-
-  <!-- ==================== MODAL XÁC NHẬN TÙY CHỈNH THAY CHO CONFIRM() ==================== -->
-  <div id="custom-confirm-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-[90] flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
-      <div class="flex items-center gap-2.5 text-amber-400">
-        <i data-lucide="help-circle" class="w-6 h-6 shrink-0"></i>
-        <h3 id="confirm-modal-title" class="font-extrabold text-base text-white">Xác nhận thao tác</h3>
-      </div>
-      <p id="confirm-modal-message" class="text-xs text-slate-300 leading-relaxed whitespace-pre-line"></p>
-      <div class="flex justify-end gap-2 pt-3 border-t border-slate-800">
-        <button id="confirm-modal-cancel" class="px-4 py-2 rounded-xl border border-slate-700 text-xs font-semibold text-slate-300 hover:bg-slate-800">Hủy bỏ</button>
-        <button id="confirm-modal-ok" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black">Đồng ý</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== THANH HEADER CHUNG ==================== -->
+  <!-- THANH HEADER CHUNG -->
   <header class="bg-slate-900/95 border-b border-slate-800 px-4 py-2.5 sticky top-0 z-40">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-black text-base shadow-lg">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-black text-sm shadow-lg">
           THCS
         </div>
         <div>
           <div class="flex flex-wrap items-center gap-2">
             <span class="font-extrabold text-sm md:text-base text-white tracking-tight">LUYỆN THI HSG TIN HỌC THCS</span>
             <span class="px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[11px] font-bold">
-              5 CÂU • THANG 20 ĐIỂM • GEMINI AI
+              05 CÂU • 20 TEST/CÂU • THANG 20 ĐIỂM
             </span>
           </div>
-          <p class="text-[11px] text-slate-400">Chuẩn cấu trúc Đề HSG THCS (150 phút • Chấm Themis stdin/stdout • 4,0 điểm/câu)</p>
+          <p class="text-[11px] text-slate-400">Chuẩn cấu trúc thi HSG THCS (150 phút • Chấm tự động stdin/stdout như Themis)</p>
         </div>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <!-- Trạng thái đồng bộ từ xa -->
-        <div id="sync-status-pill" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs font-semibold" title="Trạng thái đồng bộ đề thi giữa Giáo viên và Học sinh">
+        <div id="sync-status-pill" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs font-semibold">
           <span id="sync-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
-          <span id="sync-label" class="text-slate-300">Chỉ lưu trên máy này</span>
+          <span id="sync-label" class="text-slate-300">Lưu cục bộ (Đa Tab)</span>
         </div>
 
-        <!-- Nút sao chép link phòng thi kèm cấu hình đồng bộ -->
-        <button onclick="copyInviteRoomLink()" class="px-3 py-1.5 rounded-lg bg-emerald-900/60 hover:bg-emerald-800 border border-emerald-500/50 text-xs font-bold text-emerald-300 flex items-center gap-1.5 transition" title="Gửi link này cho học sinh để tự động kết nối cùng phòng thi từ xa">
+        <button onclick="copyShareableRoomLink()" title="Sao chép link có gắn sẵn cấu hình đồng bộ để gửi cho học sinh từ xa" class="px-3 py-1.5 rounded-lg bg-emerald-900/60 hover:bg-emerald-800 border border-emerald-500/50 text-xs font-bold text-emerald-300 flex items-center gap-1.5 transition">
           <i data-lucide="share-2" class="w-3.5 h-3.5"></i> Link Phòng Thi
         </button>
 
         <div id="auth-user-pill" class="hidden items-center gap-2 px-3 py-1.5 rounded-lg bg-indigo-950 border border-indigo-700 text-xs font-bold text-indigo-200">
           <i data-lucide="user-check" class="w-3.5 h-3.5 text-amber-400"></i>
           <span id="auth-user-name">Giáo viên</span>
-          <button onclick="logoutSystem()" class="ml-1 text-rose-400 hover:text-rose-300 underline text-[11px]">Thoát</button>
+          <button onclick="logoutSystem()" class="ml-1 text-rose-400 hover:text-rose-300 underline text-[11px]">Đăng xuất</button>
         </div>
 
         <button onclick="openSettingsModal()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-amber-300 flex items-center gap-1.5 transition">
@@ -89,46 +69,42 @@
   <!-- ==================== MÀN HÌNH ĐĂNG NHẬP ==================== -->
   <section id="login-view" class="flex-1 flex items-center justify-center p-4">
     <div class="max-w-5xl w-full grid grid-cols-1 md:grid-cols-12 bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden shadow-2xl">
-      <!-- Cột trái: Thông tin cấu trúc & 1-Click -->
+      <!-- Cột trái: Trải nghiệm nhanh -->
       <div class="md:col-span-5 bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 p-7 flex flex-col justify-between border-b md:border-b-0 md:border-r border-slate-800">
         <div class="space-y-4">
           <span class="inline-block px-3 py-1 rounded-full bg-blue-400/20 border border-blue-400/40 text-blue-300 text-xs font-bold">
-            CHUẨN MA TRẬN HSG TIN HỌC THCS
+            VÀO NHANH ĐỂ TRẢI NGHIỆM (1-CLICK)
           </span>
           <h1 class="text-2xl font-black text-white leading-snug">
-            Phòng Luyện Đề Lập Trình Trực Tuyến
+            Phòng Luyện Thi HSG Tin Học THCS
           </h1>
-          <div class="text-xs text-blue-200 space-y-1.5 bg-slate-950/50 p-3.5 rounded-2xl border border-blue-500/20">
-            <p class="font-bold text-amber-300">Cấu trúc 5 câu • Thang 20 điểm (4,0 đ/câu):</p>
-            <p>• <strong>Câu 1:</strong> Lặp & Rẽ nhánh cơ bản (Biết 100%)</p>
-            <p>• <strong>Câu 2:</strong> Xâu kí tự (Hiểu 70% - Vận dụng 30%)</p>
-            <p>• <strong>Câu 3:</strong> Số học (Hiểu 40% - Vận dụng 60%)</p>
-            <p>• <strong>Câu 4:</strong> Mảng một chiều (Hiểu 20% - Vận dụng 80%)</p>
-            <p>• <strong>Câu 5:</strong> Kỹ thuật mở rộng (Hai con trỏ, Tham lam, Cộng dồn, Đếm phân phối, QHĐ/Quay lui cơ bản)</p>
-          </div>
+          <p class="text-xs text-blue-200 leading-relaxed">
+            Bám sát ma trận <strong>5 câu – 20 điểm</strong> (Biết 20% • Hiểu 30% • Vận dụng 50%), tích hợp <strong>Gemini AI</strong> sinh đề kèm <strong>20 Test ngẫu nhiên & biên lớn/câu</strong> và <strong>Kho lưu trữ đề thi</strong>.
+          </p>
 
-          <div class="space-y-2.5 pt-1">
+          <div class="space-y-2.5 pt-2">
             <button onclick="quickEnter('TEACHER', 'Giáo viên Bộ môn Tin học')" class="w-full py-3.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs text-left flex items-center justify-between shadow-lg transition">
-              <span>1. Vào vai GIÁO VIÊN (Sinh đề AI & Quản lý)</span>
+              <span>1. Vào vai GIÁO VIÊN (Sinh đề AI, Kho đề & Bảng điểm)</span>
               <i data-lucide="arrow-right" class="w-4 h-4"></i>
             </button>
-            <button onclick="quickEnter('STUDENT', 'Học sinh THCS - 9A1')" class="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs text-left flex items-center justify-between shadow-lg transition">
-              <span>2. Vào vai HỌC SINH (Làm 5 câu & Chấm tự động)</span>
+            <button onclick="quickEnter('STUDENT', 'Nguyễn Minh Anh - 9A1')" class="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs text-left flex items-center justify-between shadow-lg transition">
+              <span>2. Vào vai HỌC SINH (Làm bài 5 câu, Chạy thử & Nộp bài)</span>
               <i data-lucide="arrow-right" class="w-4 h-4"></i>
             </button>
           </div>
         </div>
 
-        <div class="pt-4 text-[11px] text-slate-400 border-t border-white/10 mt-5 space-y-1">
-          <p id="login-remote-hint">💡 Để học sinh từ xa nhận đề mới ngay lập tức, Giáo viên hãy cấu hình Firebase URL và gửi <strong>Link Phòng Thi</strong>.</p>
+        <div class="pt-5 text-[11px] text-slate-400 border-t border-white/10 mt-6 space-y-1">
+          <p>• Nhập xuất chuẩn <code>stdin / stdout</code> (không dùng tệp) đúng quy chế thi Themis.</p>
+          <p>• Hỗ trợ chấm tự động C++ (Code::Blocks 20.03), Python (Thonny) và JavaScript.</p>
         </div>
       </div>
 
       <!-- Cột phải: Đăng nhập chính thức -->
-      <div class="md:col-span-7 p-7 space-y-5 flex flex-col justify-center">
+      <div class="md:col-span-7 p-7 space-y-5">
         <div>
           <h2 class="text-xl font-extrabold text-white">Đăng Nhập Lớp Học Trực Tuyến</h2>
-          <p class="text-xs text-slate-400 mt-1">Học sinh nhập Họ tên & Lớp để hệ thống ghi nhận điểm vào Bảng điểm Giáo viên.</p>
+          <p class="text-xs text-slate-400 mt-1">Học sinh nhập Họ tên & Lớp để hệ thống lưu điểm (thang 20) vào bảng điểm của Giáo viên.</p>
         </div>
 
         <div class="space-y-4">
@@ -136,18 +112,18 @@
             <label class="block text-xs font-bold text-slate-300 mb-1.5">Vai trò tham gia:</label>
             <select id="login-role" onchange="toggleLoginFields()" class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3.5 py-3 text-sm font-bold text-white focus:outline-none focus:border-blue-400">
               <option value="STUDENT">Học sinh (Thí sinh dự thi)</option>
-              <option value="TEACHER">Giáo viên (Tạo đề, Tạo Test AI & Xem bảng điểm)</option>
+              <option value="TEACHER">Giáo viên (Tạo đề, Quản lý kho đề & Chấm điểm)</option>
             </select>
           </div>
 
           <div id="student-info-fields" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-bold text-slate-300 mb-1.5">Họ và tên học sinh:</label>
-              <input type="text" id="login-student-name" placeholder="Ví dụ: Nguyễn Minh Khôi" class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-blue-400">
+              <input type="text" id="login-student-name" placeholder="Ví dụ: Trần Văn Nam" class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-blue-400">
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-300 mb-1.5">Lớp / Trường THCS:</label>
-              <input type="text" id="login-student-class" placeholder="Ví dụ: 9A1 - THCS Lê Quý Đôn" class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-blue-400">
+              <input type="text" id="login-student-class" placeholder="Ví dụ: 9A - THCS Lê Quý Đôn" class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-blue-400">
             </div>
           </div>
 
@@ -164,46 +140,71 @@
     </div>
   </section>
 
-  <!-- ==================== GIAO DIỆN GIÁO VIÊN (TẠO ĐỀ GEMINI & CHẤM BÀI) ==================== -->
+  <!-- ==================== GIAO DIỆN GIÁO VIÊN (TẠO ĐỀ GEMINI, KHO ĐỀ & CHẤM BÀI) ==================== -->
   <main id="teacher-view" class="hidden max-w-7xl w-full mx-auto px-4 py-6 flex-1 space-y-6">
 
     <!-- Thanh công cụ trên cùng của Giáo viên -->
     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-wrap items-center justify-between gap-4">
-      <div class="space-y-1">
+      <div>
         <div class="flex flex-wrap items-center gap-2">
-          <span class="px-2.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-bold uppercase">
-            Bảng Điều Khiển Giáo Viên
+          <span class="px-2.5 py-1 rounded bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-bold uppercase">
+            Đề Đang Phát Hành
           </span>
-          <span id="teacher-exam-mode-badge" class="px-2.5 py-0.5 rounded bg-indigo-500/20 border border-indigo-400/40 text-indigo-300 text-xs font-bold">
-            Đề chuẩn ma trận THCS (20 điểm)
+          <span id="teacher-exam-mode-badge" class="px-2.5 py-1 rounded bg-indigo-500/20 border border-indigo-400/40 text-indigo-300 text-xs font-bold">
+            Chuẩn Ma Trận THCS (5 Câu - 20đ)
           </span>
         </div>
-        <h2 class="text-xl font-black text-white" id="teacher-current-exam-title">Đề luyện thi HSG Tin học THCS (Mã đề: THCS-2026-01)</h2>
-        <p class="text-xs text-slate-400">Thang điểm 20 (5 câu × 4,0 điểm) • Nhập/Xuất chuẩn (stdin/stdout) theo quy chuẩn chấm Themis</p>
+        <h2 class="text-xl font-black text-white mt-1.5" id="teacher-current-exam-title">Đề luyện tập chuẩn Cấu trúc HSG Tin học THCS (5 Câu - 20 điểm)</h2>
+        <p class="text-xs text-slate-400 mt-0.5">Câu 1: Rẽ nhánh & Lặp (4đ) • Câu 2: Xâu kí tự (4đ) • Câu 3: Số học (4đ) • Câu 4: Mảng 1 chiều (4đ) • Câu 5: Kỹ thuật mở rộng (4đ)</p>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <button onclick="loadOfficialSampleExam()" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-slate-200 flex items-center gap-1.5 transition">
-          <i data-lucide="file-check" class="w-4 h-4 text-blue-400"></i> Nạp Đề Mẫu Chuẩn THCS
+        <button onclick="openGeminiGeneratorModal()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-xs font-black shadow-lg flex items-center gap-1.5 transition">
+          <i data-lucide="sparkles" class="w-4 h-4 text-amber-300"></i> Dùng Gemini AI Sinh Đề Mới (2 Chế Độ)
         </button>
 
-        <button onclick="exportExamJson()" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-emerald-300 flex items-center gap-1.5 transition" title="Tải file đề (.json) để gửi cho học sinh nếu không dùng mạng">
-          <i data-lucide="download" class="w-4 h-4"></i> Xuất Đề (.json)
+        <button onclick="saveCurrentExamToBankManual()" class="px-3.5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold flex items-center gap-1.5 transition">
+          <i data-lucide="bookmark-plus" class="w-4 h-4"></i> Lưu Vào Kho Đề
         </button>
 
-        <label class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-amber-300 flex items-center gap-1.5 transition cursor-pointer" title="Nạp file đề (.json) từ máy tính">
-          <i data-lucide="upload" class="w-4 h-4"></i> Nhập Đề (.json)
+        <button onclick="exportCurrentExamJson()" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-amber-300 flex items-center gap-1.5 transition">
+          <i data-lucide="download" class="w-4 h-4"></i> Xuất File Đề (.json)
+        </button>
+
+        <label class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-emerald-300 flex items-center gap-1.5 cursor-pointer transition">
+          <i data-lucide="upload" class="w-4 h-4"></i> Mở File Đề (.json)
           <input type="file" accept=".json" onchange="importExamJson(event)" class="hidden">
-    <!-- Tabs chuyển đổi giữa: Quản lý 5 câu hỏi & Bộ Test | Kho Lưu Trữ Đề Thi | Bảng điểm Học sinh nộp bài -->
+        </label>
+
+        <button onclick="loadOfficialSampleExam()" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-slate-200 flex items-center gap-1.5 transition">
+          <i data-lucide="file-check" class="w-4 h-4 text-blue-400"></i> Nạp Đề Mẫu Chuẩn
+        </button>
+      </div>
+    </div>
+
+    <!-- Cảnh báo nhắc cấu hình đồng bộ nếu học sinh vào từ xa -->
+    <div id="teacher-sync-warning-banner" class="p-3.5 rounded-2xl bg-amber-950/40 border border-amber-500/40 flex flex-wrap items-center justify-between gap-3 text-xs text-amber-200">
+      <div class="flex items-center gap-2.5">
+        <i data-lucide="alert-triangle" class="w-5 h-5 text-amber-400 shrink-0"></i>
+        <span>
+          <strong>Lưu ý chia sẻ từ xa:</strong> Bạn đang ở chế độ <em>Lưu cục bộ</em> (chỉ máy bạn thấy đề mới). Để học sinh ở nhà/máy khác thấy ngay đề bạn vừa tạo, hãy dán <strong>Firebase Realtime Database URL</strong> trong mục <em>Cấu hình AI & Đồng bộ</em> rồi bấm nút <strong>Link Phòng Thi</strong> để gửi cho học sinh!
+        </span>
+      </div>
+      <button onclick="openSettingsModal()" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-black shrink-0">
+        Kết nối Firebase ngay
+      </button>
+    </div>
+
+    <!-- Tabs chuyển đổi giữa: Nội dung 5 câu hỏi | Kho Lưu Trữ Đề Thi | Bảng điểm Học sinh -->
     <div class="flex flex-wrap gap-2 border-b border-slate-800 pb-2">
       <button onclick="switchTeacherTab('QUESTIONS')" id="tab-btn-questions" class="px-4 py-2 rounded-xl bg-blue-600 text-white font-bold text-xs flex items-center gap-1.5">
-        <i data-lucide="book-open" class="w-4 h-4"></i> Đề Đang Phát Hành (5 Câu • 20đ)
+        <i data-lucide="book-open" class="w-4 h-4"></i> Đề Đang Phát Hành (5 Câu & 100 Test)
       </button>
-      <button onclick="switchTeacherTab('EXAM_BANK')" id="tab-btn-exambank" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700 font-bold text-xs flex items-center gap-1.5">
-        <i data-lucide="archive" class="w-4 h-4 text-amber-400"></i> Kho Lưu Trữ Đề Thi (<span id="exambank-count-badge">1</span>)
+      <button onclick="switchTeacherTab('BANK')" id="tab-btn-bank" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700 font-bold text-xs flex items-center gap-1.5">
+        <i data-lucide="archive" class="w-4 h-4 text-amber-400"></i> Kho Lưu Trữ & Khôi Phục Đề Thi (<span id="bank-count-badge">0</span>)
       </button>
       <button onclick="switchTeacherTab('SUBMISSIONS')" id="tab-btn-submissions" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700 font-bold text-xs flex items-center gap-1.5">
-        <i data-lucide="users" class="w-4 h-4"></i> Bài Nộp & Bảng Điểm Học Sinh (<span id="submission-count-badge">0</span>)
+        <i data-lucide="users" class="w-4 h-4 text-emerald-400"></i> Bài Nộp & Bảng Điểm Học Sinh (<span id="submission-count-badge">0</span>)
       </button>
     </div>
 
@@ -213,21 +214,21 @@
     </div>
 
     <!-- TAB 2: KHO LƯU TRỮ & KHÔI PHỤC ĐỀ THI (EXAM BANK) -->
-    <div id="teacher-tab-exambank" class="hidden space-y-4">
+    <div id="teacher-tab-bank" class="hidden space-y-4">
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
           <div>
-            <h3 class="font-extrabold text-sm md:text-base text-white flex items-center gap-2">
-              <i data-lucide="database" class="w-4 h-4 text-amber-400"></i> Kho Lưu Trữ Đề Thi Tự Động (Tối đa 50 đề)
+            <h3 class="font-black text-base text-white flex items-center gap-2">
+              <i data-lucide="archive" class="w-5 h-5 text-amber-400"></i> Kho Lưu Trữ Lịch Sử Đề Thi (Tự Động Sao Lưu)
             </h3>
-            <p class="text-xs text-slate-400 mt-0.5">Mọi đề sinh bằng Gemini AI hoặc nhập từ file JSON đều được tự động lưu tại đây để khôi phục bất kỳ lúc nào.</p>
+            <p class="text-xs text-slate-400 mt-0.5">Mỗi khi bạn tạo đề mới bằng Gemini AI hoặc đổi câu hỏi, hệ thống tự động lưu lại đề cũ vào đây để bạn khôi phục bất cứ lúc nào.</p>
           </div>
-          <button onclick="saveCurrentExamSnapshotToBank()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs flex items-center gap-1.5 shadow transition">
-            <i data-lucide="bookmark-plus" class="w-4 h-4"></i> Lưu Bản Sao Đề Hiện Tại Vào Kho
+          <button onclick="saveCurrentExamToBankManual()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i> Tạo bản sao lưu đề hiện tại
           </button>
         </div>
 
-        <div id="teacher-exambank-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        <div id="exam-bank-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
       </div>
     </div>
 
@@ -235,7 +236,7 @@
     <div id="teacher-tab-submissions" class="hidden space-y-4">
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl overflow-x-auto">
         <div class="flex items-center justify-between mb-4">
-          <h3 class="font-extrabold text-sm text-white">Tổng Hợp Kết Quả Nộp Bài Trực Tuyến (Thang điểm 20)</h3>
+          <h3 class="font-extrabold text-sm text-white">Tổng Hợp Kết Quả Nộp Bài Trực Tuyến (Thang 20 điểm)</h3>
           <button onclick="clearAllSubmissions()" class="text-xs text-rose-400 hover:underline">Xóa lịch sử bài nộp</button>
         </div>
         <table class="w-full text-left border-collapse text-xs">
@@ -265,11 +266,10 @@
     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 shadow-lg flex flex-wrap items-center justify-between gap-3">
       <div class="flex flex-wrap items-center gap-1.5" id="student-problem-tabs"></div>
 
-      <div class="flex flex-wrap items-center gap-2.5">
-        <label class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-amber-300 flex items-center gap-1.5 cursor-pointer" title="Nếu giáo viên gửi file đề (.json), em bấm vào đây để mở đề">
-          <i data-lucide="folder-open" class="w-3.5 h-3.5"></i> Mở File Đề (.json)
-          <input type="file" accept=".json" onchange="importExamJson(event)" class="hidden">
-        </label>
+      <div class="flex items-center gap-2.5">
+        <button onclick="syncExamNowForStudent()" title="Tải lại đề mới nhất từ Giáo viên" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-blue-300 flex items-center gap-1">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Cập nhật đề
+        </button>
 
         <div class="flex items-center gap-1.5 bg-slate-950 px-3.5 py-1.5 rounded-xl border border-slate-700">
           <i data-lucide="clock" class="w-4 h-4 text-amber-400"></i>
@@ -277,7 +277,7 @@
         </div>
 
         <button onclick="submitEntireExam()" class="px-5 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-xs shadow-lg flex items-center gap-1.5 transition">
-          <i data-lucide="send" class="w-3.5 h-3.5"></i> NỘP TOÀN BÀI (THANG 20)
+          <i data-lucide="send" class="w-3.5 h-3.5"></i> NỘP TOÀN BÀI THI
         </button>
       </div>
     </div>
@@ -286,33 +286,33 @@
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
 
       <!-- CỘT TRÁI (5 CỘT): ĐỀ BÀI CHI TIẾT -->
-      <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4 max-h-[82vh] overflow-y-auto">
-        <div class="flex items-start justify-between gap-2 border-b border-slate-800 pb-3">
+      <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4 max-h-[80vh] overflow-y-auto">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
           <div>
             <div class="flex flex-wrap items-center gap-1.5">
               <span id="prob-topic-badge" class="px-2.5 py-0.5 rounded bg-blue-500/20 border border-blue-400/40 text-blue-300 text-[11px] font-bold">
-                Chủ đề: Cấu trúc lặp & rẽ nhánh
+                Chủ đề
               </span>
-              <span id="prob-bloom-badge" class="px-2 py-0.5 rounded bg-purple-500/20 border border-purple-400/40 text-purple-300 text-[11px] font-bold">
+              <span id="prob-level-badge" class="px-2 py-0.5 rounded bg-purple-500/20 border border-purple-400/40 text-purple-300 text-[11px] font-bold">
                 Biết: 100%
               </span>
             </div>
-            <h2 id="prob-title" class="text-lg font-black text-white mt-1.5">Câu 1. (4,0 điểm) Tên bài</h2>
+            <h2 id="prob-title" class="text-lg font-black text-white mt-1.5">Câu 1. (4,0 điểm)</h2>
           </div>
-          <span id="prob-file-tag" class="mono text-xs font-bold px-2.5 py-1 rounded bg-slate-800 text-amber-300 border border-slate-700 shrink-0">
-            stdin/stdout
+          <span class="mono text-[11px] font-bold px-2.5 py-1 rounded bg-slate-800 text-emerald-300 border border-slate-700 shrink-0">
+            stdin / stdout
           </span>
         </div>
 
         <div id="prob-statement" class="text-sm text-slate-200 leading-relaxed space-y-2.5"></div>
 
         <div class="space-y-2 pt-2 border-t border-slate-800">
-          <h4 class="text-xs font-extrabold uppercase text-amber-400">Dữ liệu vào (Input - chuẩn stdin):</h4>
+          <h4 class="text-xs font-extrabold uppercase text-amber-400">Dữ liệu vào (Đọc từ bàn phím / stdin):</h4>
           <div id="prob-input-desc" class="text-xs text-slate-300 leading-relaxed bg-slate-950/70 p-3 rounded-xl border border-slate-800"></div>
         </div>
 
         <div class="space-y-2">
-          <h4 class="text-xs font-extrabold uppercase text-emerald-400">Kết quả (Output - chuẩn stdout):</h4>
+          <h4 class="text-xs font-extrabold uppercase text-emerald-400">Kết quả (Ghi ra màn hình / stdout):</h4>
           <div id="prob-output-desc" class="text-xs text-slate-300 leading-relaxed bg-slate-950/70 p-3 rounded-xl border border-slate-800"></div>
         </div>
 
@@ -322,8 +322,8 @@
             <table class="w-full text-xs border-collapse bg-slate-950">
               <thead>
                 <tr class="bg-slate-800/80 text-slate-300">
-                  <th class="p-2 border-r border-slate-800 text-left w-1/3">Dữ liệu vào</th>
-                  <th class="p-2 border-r border-slate-800 text-left w-1/4">Kết quả</th>
+                  <th class="p-2 border-r border-slate-800 text-left w-1/3">Input</th>
+                  <th class="p-2 border-r border-slate-800 text-left w-1/4">Output</th>
                   <th class="p-2 text-left">Giải thích</th>
                 </tr>
               </thead>
@@ -333,7 +333,7 @@
         </div>
 
         <div class="space-y-1.5">
-          <h4 class="text-xs font-extrabold uppercase text-rose-400">Ràng buộc (Subtasks):</h4>
+          <h4 class="text-xs font-extrabold uppercase text-rose-400">Ràng buộc & Phân bổ điểm (Subtasks):</h4>
           <div id="prob-constraints" class="text-xs text-slate-300 bg-rose-950/20 border border-rose-500/30 p-3 rounded-xl space-y-1"></div>
         </div>
       </div>
@@ -345,9 +345,9 @@
             <div class="flex items-center gap-2">
               <span class="text-xs font-bold text-slate-400">Ngôn ngữ:</span>
               <select id="student-lang-select" onchange="onLanguageChange()" class="rounded-lg bg-slate-800 border border-slate-700 px-2.5 py-1 text-xs font-bold text-amber-300">
-                <option value="CPP">C++ (Code::Blocks 20.03 - stdin/stdout)</option>
-                <option value="PYTHON">Python 3 (Thonny - stdin/stdout)</option>
-                <option value="JS">JavaScript (Chấm trực tiếp trên trình duyệt)</option>
+                <option value="CPP">C++ (Code::Blocks 20.03 - cin/cout)</option>
+                <option value="PYTHON">Python 3 (Thonny - input/print)</option>
+                <option value="JS">JavaScript (Chấm trực tiếp Offline)</option>
               </select>
               <button onclick="resetCurrentCodeTemplate()" class="text-[11px] text-slate-400 hover:text-white underline ml-2">Khôi phục khung mẫu</button>
             </div>
@@ -357,20 +357,20 @@
                 <i data-lucide="play" class="w-3.5 h-3.5"></i> Chạy thử Ví dụ
               </button>
               <button onclick="gradeCurrentProblem()" id="btn-grade-problem" class="px-4 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-black shadow flex items-center gap-1.5 transition">
-                <i data-lucide="check-square" class="w-3.5 h-3.5"></i> Chấm Bài Này (10 Test)
+                <i data-lucide="check-square" class="w-3.5 h-3.5"></i> Chấm Bài Này (20 Test • 4.0đ)
               </button>
             </div>
           </div>
 
           <textarea id="student-code-textarea" oninput="saveCurrentDraftCode()" spellcheck="false"
             class="w-full h-[360px] bg-[#070b14] text-emerald-300 p-4 text-xs md:text-sm code-editor focus:outline-none resize-y"
-            placeholder="// Nhập mã nguồn giải bài tại đây (Lưu ý: Dùng nhập xuất chuẩn cin/cout hoặc input()/print(), không đọc ghi file)..."></textarea>
+            placeholder="// Nhập mã nguồn giải bài tại đây (Sử dụng nhập xuất chuẩn, không dùng tệp)..."></textarea>
         </div>
 
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl space-y-3">
           <div class="flex items-center justify-between">
             <h3 class="text-xs font-extrabold uppercase text-slate-300 flex items-center gap-1.5">
-              <i data-lucide="terminal" class="w-4 h-4 text-emerald-400"></i> Kết Quả Chấm Test (Chuẩn Themis • Mỗi test 0,40 điểm)
+              <i data-lucide="terminal" class="w-4 h-4 text-emerald-400"></i> Kết Quả Chấm Test (Chuẩn Themis • 20 Test × 0.20đ)
             </h3>
             <span id="current-problem-score-badge" class="px-2.5 py-0.5 rounded bg-slate-800 text-xs font-black text-amber-400">
               Điểm câu này: 0.00 / 4.00 đ
@@ -378,14 +378,14 @@
           </div>
 
           <div id="test-results-console" class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 text-xs mono text-slate-300 space-y-2 max-h-[220px] overflow-y-auto">
-            <p class="text-slate-500">Sẵn sàng chấm bài. Bấm "Chạy thử Ví dụ" hoặc "Chấm Bài Này (10 Test)" để kiểm tra kết quả (Tối đa 4,00 điểm/câu).</p>
+            <p class="text-slate-500">Sẵn sàng chấm bài. Bấm "Chạy thử Ví dụ" hoặc "Chấm Bài Này (20 Test • 4.0đ)" để kiểm tra kết quả.</p>
           </div>
         </div>
       </div>
     </div>
   </main>
 
-  <!-- ==================== MODAL SINH ĐỀ BẰNG GEMINI AI (2 OPTIONS RÕ RÀNG) ==================== -->
+  <!-- ==================== MODAL SINH ĐỀ BẰNG GEMINI AI (2 CHẾ ĐỘ) ==================== -->
   <div id="gemini-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-slate-900 border border-indigo-500/50 rounded-3xl max-w-3xl w-full p-6 shadow-2xl space-y-5 my-8">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
@@ -394,8 +394,8 @@
             <i data-lucide="sparkles" class="w-5 h-5"></i>
           </div>
           <div>
-            <h3 class="font-black text-base text-white">Trợ Lý Gemini AI Sinh Đề HSG Tin Học THCS (5 Câu • 20 Điểm)</h3>
-            <p class="text-[11px] text-slate-400">Chọn 1 trong 2 chế độ sinh đề bên dưới • Tự động tạo đủ 5 câu & 50 Test Case chuẩn</p>
+            <h3 class="font-black text-base text-white">Trợ Lý Gemini AI Sinh Đề HSG Tin Học THCS (5 Câu • 100 Test)</h3>
+            <p class="text-[11px] text-slate-400">Mỗi câu sinh đủ 20 Test (Ngẫu nhiên + Test lớn + Mọi trường hợp biên) • Tự lưu Kho Đề</p>
           </div>
         </div>
         <button onclick="closeGeminiGeneratorModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
@@ -403,184 +403,209 @@
 
       <!-- CHỌN 1 TRONG 2 OPTION SINH ĐỀ -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <button type="button" onclick="selectGeminiOption('OPTION_TOPIC')" id="btn-opt-topic"
-          class="p-4 rounded-2xl border-2 border-indigo-500 bg-indigo-950/60 text-left space-y-1.5 transition">
+        <button type="button" onclick="selectGenerationOption('OPTION_1_BY_TOPIC')" id="btn-opt-1"
+          class="p-4 rounded-2xl border-2 border-indigo-500 bg-indigo-950/50 text-left space-y-1 transition">
           <div class="flex items-center justify-between">
-            <span class="px-2 py-0.5 rounded bg-indigo-500 text-white text-[10px] font-black uppercase">OPTION 1 • LUYỆN CHUYÊN ĐỀ</span>
-            <i data-lucide="layers" class="w-4 h-4 text-indigo-300"></i>
+            <span class="px-2 py-0.5 rounded bg-indigo-500 text-white text-[10px] font-black uppercase">Option 1 • Luyện Chuyên Đề</span>
+            <span class="text-xs font-black text-amber-300">5 Câu (20đ)</span>
           </div>
-          <h4 class="font-black text-sm text-white">Sinh 5 Câu Theo Dạng Câu Hỏi</h4>
-          <p class="text-[11px] text-slate-300">Luyện chuyên sâu 1 dạng bài (Số học, Xâu, Mảng 1 chiều, Hai con trỏ, QHĐ...) với 5 câu tăng dần độ khó (4đ/câu).</p>
+          <h4 class="font-extrabold text-sm text-white pt-1">Sinh 5 câu theo Dạng câu hỏi</h4>
+          <p class="text-[11px] text-slate-300 leading-relaxed">Luyện chuyên sâu 1 dạng bài (Số học, Xâu, Mảng...) hoặc tự chọn chủ đề riêng cho từng câu từ 1 đến 5, mức độ tăng dần từ dễ đến khó.</p>
         </button>
 
-        <button type="button" onclick="selectGeminiOption('OPTION_FULL_MATRIX')" id="btn-opt-matrix"
-          class="p-4 rounded-2xl border-2 border-slate-700 bg-slate-950/60 hover:border-slate-500 text-left space-y-1.5 transition">
+        <button type="button" onclick="selectGenerationOption('OPTION_2_FULL_MATRIX')" id="btn-opt-2"
+          class="p-4 rounded-2xl border-2 border-slate-700 bg-slate-950/60 hover:border-slate-500 text-left space-y-1 transition">
           <div class="flex items-center justify-between">
-            <span class="px-2 py-0.5 rounded bg-amber-500 text-slate-950 text-[10px] font-black uppercase">OPTION 2 • ĐỀ THI TỔNG HỢP</span>
-            <i data-lucide="award" class="w-4 h-4 text-amber-400"></i>
+            <span class="px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-black uppercase">Option 2 • Đề Thi Tổng Hợp</span>
+            <span class="text-xs font-black text-amber-300">5 Câu (20đ)</span>
           </div>
-          <h4 class="font-black text-sm text-white">Sinh 1 Đề Trọn Gói Chuẩn THCS</h4>
-          <p class="text-[11px] text-slate-300">Đủ 5 câu theo đúng ma trận: Câu 1 Lặp/Rẽ nhánh, Câu 2 Xâu, Câu 3 Số học, Câu 4 Mảng, Câu 5 Kỹ thuật mở rộng.</p>
+          <h4 class="font-extrabold text-sm text-white pt-1">Sinh 1 đề trọn gói chuẩn cấu trúc THCS</h4>
+          <p class="text-[11px] text-slate-300 leading-relaxed">Phối hợp đủ 5 chủ đề: C1 Lặp/Rẽ nhánh, C2 Xâu, C3 Số học, C4 Mảng 1 chiều, C5 Kỹ thuật mở rộng (Biết 20% • Hiểu 30% • Vận dụng 50%).</p>
         </button>
       </div>
 
-      <!-- NỘI DUNG CHI TIẾT CỦA OPTION 1: SINH THEO DẠNG CÂU HỎI -->
-      <div id="panel-option-topic" class="p-4 rounded-2xl bg-indigo-950/30 border border-indigo-700/50 space-y-3">
-        <div class="flex items-center justify-between">
-          <label class="text-xs font-extrabold text-amber-300">Chọn chuyên đề / dạng bài tập trung cho cả 5 câu (từ mức Biết → Hiểu → Vận dụng):</label>
+      <!-- CHI TIẾT CẤU HÌNH OPTION 1 (SINH THEO DẠNG CÂU HỎI) -->
+      <div id="panel-option-1" class="p-4 rounded-2xl bg-slate-950 border border-indigo-500/40 space-y-3 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <label class="font-bold text-indigo-300">Chọn chế độ phân bổ dạng bài cho 5 câu:</label>
+          <select id="opt1-submode" onchange="toggleOpt1CustomSlots()" class="rounded-lg bg-slate-800 border border-slate-600 px-3 py-1.5 font-bold text-amber-300">
+            <option value="SINGLE_TOPIC">Cả 5 câu cùng 1 chuyên đề (Từ Dễ → Vận dụng)</option>
+            <option value="CUSTOM_5_SLOTS">Tùy chọn dạng bài riêng cho từng câu 1 → 5</option>
+          </select>
         </div>
-        <select id="gemini-specific-topic-select" class="w-full rounded-xl bg-slate-950 border border-indigo-500/50 px-3.5 py-2.5 text-xs font-bold text-white focus:outline-none">
-          <option value="TOPIC_LOOP_BRANCH">1. Chuyên đề Cấu trúc rẽ nhánh & Cấu trúc lặp cơ bản (5 câu từ dễ đến khó)</option>
-          <option value="TOPIC_STRING">2. Chuyên đề Xâu kí tự (Chuẩn hóa, nén/giải nén, đếm từ, đối xứng, chuyển số-xâu, mã hóa)</option>
-          <option value="TOPIC_NUMBER_THEORY">3. Chuyên đề Số học (Nguyên tố, chia hết, chia dư, chính phương, đếm ước, ƯCLN/BCNN, số bậc thang)</option>
-          <option value="TOPIC_ARRAY_1D">4. Chuyên đề Mảng một chiều (Duyệt mảng, max/min, sắp xếp, tìm kiếm nhị phân, sàng nguyên tố, dãy con)</option>
-          <option value="TOPIC_ADVANCED_TECH">5. Chuyên đề Kỹ thuật mở rộng (Hai con trỏ, Tham lam, Mảng cộng dồn, Đếm phân phối, QHĐ cơ bản, Quay lui)</option>
-          <option value="TOPIC_CUSTOM_5">6. Tùy chỉnh từng câu riêng lẻ (Tự chọn dạng bài cho từng câu 1 → 5)</option>
-        </select>
 
-        <!-- Tùy chỉnh từng câu nếu giáo viên chọn mục 6 -->
-        <div id="custom-5-questions-box" class="hidden grid grid-cols-1 sm:grid-cols-5 gap-2 pt-2">
+        <div id="opt1-single-topic-box">
+          <label class="block text-slate-300 font-semibold mb-1">Chuyên đề luyện tập cho cả 5 câu (4,0 điểm/câu):</label>
+          <select id="opt1-topic-select" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2.5 font-bold text-white">
+            <option value="TOPIC_1_BASIC">Dạng 1: Cấu trúc rẽ nhánh & Cấu trúc lặp (5 bài từ cơ bản đến nâng cao)</option>
+            <option value="TOPIC_2_STRING">Dạng 2: Xâu kí tự (Chuẩn hóa, nén, đếm từ, đối xứng, mã hóa, số lớn)</option>
+            <option value="TOPIC_3_NUMBER">Dạng 3: Số học (Nguyên tố, chia hết, chính phương, ước số, UCLN/BCNN, số bậc thang)</option>
+            <option value="TOPIC_4_ARRAY">Dạng 4: Mảng một chiều (Duyệt mảng, sắp xếp, tìm kiếm nhị phân, sàng nguyên tố, dãy con)</option>
+            <option value="TOPIC_5_TECHNIQUES">Dạng 5: Kỹ thuật mở rộng (Hai con trỏ, tham lam, cộng dồn, đếm phân phối, QHĐ cơ bản, quay lui)</option>
+          </select>
+        </div>
+
+        <div id="opt1-custom-slots-box" class="hidden grid grid-cols-1 sm:grid-cols-5 gap-2 pt-1">
           <div>
-            <span class="text-[10px] font-bold text-slate-400">Câu 1 (4đ):</span>
-            <select id="custom-q1" class="w-full rounded-lg bg-slate-900 border border-slate-700 p-1.5 text-[11px] text-white">
+            <span class="block text-[11px] font-bold text-slate-400 mb-1">Câu 1 (Biết):</span>
+            <select id="slot-q1" class="w-full rounded-lg bg-slate-900 border border-slate-700 p-2 text-[11px] text-white font-semibold">
               <option value="Rẽ nhánh & Lặp">Rẽ nhánh & Lặp</option>
-              <option value="Số học cơ bản">Số học cơ bản</option>
-              <option value="Xâu cơ bản">Xâu cơ bản</option>
-            </select>
-          </div>
-          <div>
-            <span class="text-[10px] font-bold text-slate-400">Câu 2 (4đ):</span>
-            <select id="custom-q2" class="w-full rounded-lg bg-slate-900 border border-slate-700 p-1.5 text-[11px] text-white">
               <option value="Xâu kí tự">Xâu kí tự</option>
               <option value="Số học">Số học</option>
-              <option value="Mảng 1 chiều">Mảng 1 chiều</option>
+              <option value="Mảng một chiều">Mảng 1 chiều</option>
             </select>
           </div>
           <div>
-            <span class="text-[10px] font-bold text-slate-400">Câu 3 (4đ):</span>
-            <select id="custom-q3" class="w-full rounded-lg bg-slate-900 border border-slate-700 p-1.5 text-[11px] text-white">
+            <span class="block text-[11px] font-bold text-slate-400 mb-1">Câu 2 (Hiểu):</span>
+            <select id="slot-q2" class="w-full rounded-lg bg-slate-900 border border-slate-700 p-2 text-[11px] text-white font-semibold">
+              <option value="Xâu kí tự" selected>Xâu kí tự</option>
               <option value="Số học">Số học</option>
-              <option value="Xâu kí tự nâng cao">Xâu nâng cao</option>
-              <option value="Mảng & Sắp xếp">Mảng & Sắp xếp</option>
+              <option value="Mảng một chiều">Mảng 1 chiều</option>
+              <option value="Rẽ nhánh & Lặp">Rẽ nhánh & Lặp</option>
             </select>
           </div>
           <div>
-            <span class="text-[10px] font-bold text-slate-400">Câu 4 (4đ):</span>
-            <select id="custom-q4" class="w-full rounded-lg bg-slate-900 border border-slate-700 p-1.5 text-[11px] text-white">
-              <option value="Mảng một chiều">Mảng một chiều</option>
-              <option value="Tìm kiếm nhị phân & Sàng NT">TK nhị phân & Sàng</option>
-              <option value="Số học vận dụng">Số học vận dụng</option>
+            <span class="block text-[11px] font-bold text-slate-400 mb-1">Câu 3 (Hiểu-VD):</span>
+            <select id="slot-q3" class="w-full rounded-lg bg-slate-900 border border-slate-700 p-2 text-[11px] text-white font-semibold">
+              <option value="Số học" selected>Số học</option>
+              <option value="Xâu kí tự">Xâu kí tự</option>
+              <option value="Mảng một chiều">Mảng 1 chiều</option>
+              <option value="Kỹ thuật mở rộng">Kỹ thuật mở rộng</option>
             </select>
           </div>
           <div>
-            <span class="text-[10px] font-bold text-slate-400">Câu 5 (4đ):</span>
-            <select id="custom-q5" class="w-full rounded-lg bg-slate-900 border border-slate-700 p-1.5 text-[11px] text-white">
-              <option value="Hai con trỏ / Cộng dồn">Hai con trỏ / Cộng dồn</option>
-              <option value="Quy hoạch động cơ bản">QHĐ cơ bản</option>
-              <option value="Tham lam / Quay lui">Tham lam / Quay lui</option>
+            <span class="block text-[11px] font-bold text-slate-400 mb-1">Câu 4 (Vận dụng):</span>
+            <select id="slot-q4" class="w-full rounded-lg bg-slate-900 border border-slate-700 p-2 text-[11px] text-white font-semibold">
+              <option value="Mảng một chiều" selected>Mảng 1 chiều</option>
+              <option value="Số học">Số học</option>
+              <option value="Xâu kí tự">Xâu kí tự</option>
+              <option value="Kỹ thuật mở rộng">Kỹ thuật mở rộng</option>
+            </select>
+          </div>
+          <div>
+            <span class="block text-[11px] font-bold text-slate-400 mb-1">Câu 5 (Vận dụng):</span>
+            <select id="slot-q5" class="w-full rounded-lg bg-slate-900 border border-slate-700 p-2 text-[11px] text-white font-semibold">
+              <option value="Kỹ thuật mở rộng" selected>Kỹ thuật mở rộng</option>
+              <option value="Mảng một chiều">Mảng 1 chiều</option>
+              <option value="Số học">Số học</option>
+              <option value="Xâu kí tự">Xâu kí tự</option>
             </select>
           </div>
         </div>
       </div>
 
-      <!-- NỘI DUNG CHI TIẾT CỦA OPTION 2: SINH TRỌN GÓI CHUẨN MA TRẬN THCS -->
-      <div id="panel-option-matrix" class="hidden p-4 rounded-2xl bg-amber-950/20 border border-amber-500/40 text-xs text-slate-200 space-y-1.5">
-        <p class="font-bold text-amber-300">Ma trận Đề thi HSG Tin học THCS (20 điểm • Biết 20% - Hiểu 30% - Vận dụng 50%):</p>
-        <p>• <strong>Câu 1 (4,0đ - Biết 100%):</strong> Cấu trúc lặp, cấu trúc rẽ nhánh cơ bản.</p>
-        <p>• <strong>Câu 2 (4,0đ - Hiểu 70%, Vận dụng 30%):</strong> Xâu kí tự (chuẩn hóa, nén/giải nén, đếm từ, đối xứng, chuyển số-xâu, mã hóa).</p>
-        <p>• <strong>Câu 3 (4,0đ - Hiểu 40%, Vận dụng 60%):</strong> Số học (nguyên tố, chia hết, chia dư, chính phương, đếm ước, ƯCLN/BCNN, số bậc thang, tổng chữ số).</p>
-        <p>• <strong>Câu 4 (4,0đ - Hiểu 20%, Vận dụng 80%):</strong> Mảng 1 chiều (duyệt mảng, max/min, sắp xếp, tìm kiếm nhị phân, sàng nguyên tố, dãy con).</p>
-        <p>• <strong>Câu 5 (4,0đ - Hiểu 20%, Vận dụng 80%):</strong> Kỹ thuật mở rộng (Hai con trỏ, tham lam, cộng dồn, đếm phân phối, QHĐ cơ bản, quay lui).</p>
+      <!-- CHI TIẾT CẤU HÌNH OPTION 2 (SINH TRỌN GÓI 5 CÂU THEO CẤU TRÚC THCS) -->
+      <div id="panel-option-2" class="hidden p-4 rounded-2xl bg-emerald-950/30 border border-emerald-500/40 text-xs text-emerald-100 space-y-1.5">
+        <p class="font-bold text-amber-300">Ma trận đề thi trọn gói 5 câu (20 điểm) theo đúng Quy định cấu trúc đề THCS:</p>
+        <p>• <strong>Câu 1 (4,0đ — Biết 100%):</strong> Cấu trúc rẽ nhánh và cấu trúc lặp giải bài toán cơ bản.</p>
+        <p>• <strong>Câu 2 (4,0đ — Hiểu 70%, Vận dụng 30%):</strong> Xâu kí tự (chuẩn hóa, nén/giải nén, đếm từ/kí tự, đối xứng, chuyển đổi số-xâu, mã hóa).</p>
+        <p>• <strong>Câu 3 (4,0đ — Hiểu 40%, Vận dụng 60%):</strong> Số học (nguyên tố, chia hết, chia có dư, chính phương, đếm ước, UCLN/BCNN, số bậc thang, tổng chữ số).</p>
+        <p>• <strong>Câu 4 (4,0đ — Hiểu 20%, Vận dụng 80%):</strong> Xử lý mảng một chiều (duyệt, max/min, sắp xếp, tìm kiếm nhị phân, sàng nguyên tố, đếm phần tử đặc biệt, dãy con).</p>
+        <p>• <strong>Câu 5 (4,0đ — Hiểu 20%, Vận dụng 80%):</strong> Kỹ thuật mở rộng (hai con trỏ, tham lam, cộng dồn, đếm phân phối, quy hoạch động cơ bản, quay lui tổ hợp/hoán vị).</p>
       </div>
 
-      <!-- Bối cảnh câu chuyện đề bài -->
-      <div>
-        <label class="block text-xs font-bold text-slate-300 mb-1">Chủ đề bối cảnh câu chuyện (Giúp đề sinh động, gần gũi học sinh):</label>
-        <input type="text" id="gemini-theme-input" value="Khám phá khoa học, Robot thông minh, Thể thao học đường, Du lịch Lào Cai - Sa Pa"
-          class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-indigo-400">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Chủ đề bối cảnh bài toán (Tùy chọn):</label>
+          <input type="text" id="gemini-theme-input" value="Khám phá Sa Pa, Fansipan, Robot thông minh, Trò chơi trí tuệ"
+            class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-xs text-white focus:outline-none focus:border-indigo-400">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Mức độ phân hóa tổng thể:</label>
+          <select id="gemini-difficulty-select" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-xs font-bold text-amber-300">
+            <option value="THCS_STANDARD">Chuẩn HSG THCS cấp Trường / Huyện / Tỉnh</option>
+            <option value="THCS_FOUNDATION">Nền tảng ôn luyện cơ bản (Vừa sức học sinh mới ôn)</option>
+          </select>
+        </div>
       </div>
 
-      <div id="gemini-api-warning" class="p-3 rounded-xl bg-slate-950 border border-slate-700 text-xs text-amber-200 flex items-center justify-between gap-2">
-        <span id="gemini-key-status-text">Kiểm tra kết nối Gemini API Key...</span>
-        <button onclick="closeGeminiGeneratorModal(); openSettingsModal();" class="px-2.5 py-1 rounded bg-amber-500 text-slate-950 font-bold shrink-0">Cài API Key</button>
+      <div id="gemini-api-warning" class="p-3 rounded-xl bg-amber-950/40 border border-amber-500/40 text-xs text-amber-200 flex items-center justify-between gap-2">
+        <span id="gemini-key-status-text">Chưa nhập Gemini API Key.</span>
+        <button onclick="closeGeminiGeneratorModal(); openSettingsModal();" class="px-2.5 py-1 rounded bg-amber-500 text-slate-950 font-bold shrink-0">Nhập API Key</button>
       </div>
 
       <div id="gemini-loading-bar" class="hidden p-4 rounded-xl bg-slate-950 border border-indigo-500/40 text-center space-y-2">
         <div class="w-6 h-6 border-2 border-indigo-400 border-t-transparent rounded-full animate-spin mx-auto"></div>
-        <p class="text-xs font-bold text-indigo-300">Gemini AI đang biên soạn 5 đề bài chuẩn THCS, lời giải đối chiếu và 50 test case...</p>
+        <p class="text-xs font-bold text-indigo-300">Gemini AI đang biên soạn 5 đề bài, lời giải chuẩn và 100 test case (20 test/câu: ngẫu nhiên + biên + lớn)...</p>
       </div>
 
       <div class="flex justify-end gap-2.5 pt-3 border-t border-slate-800">
         <button onclick="closeGeminiGeneratorModal()" class="px-4 py-2.5 rounded-xl border border-slate-700 text-xs font-semibold text-slate-300">Đóng</button>
         <button onclick="generateExamWithGemini()" id="btn-trigger-gemini" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-xs font-black shadow-lg flex items-center gap-1.5">
-          <i data-lucide="sparkles" class="w-4 h-4"></i> Bắt Đầu Sinh Đề & 50 Test
+          <i data-lucide="sparkles" class="w-4 h-4"></i> Bắt Đầu Sinh Đề & 100 Test (20 Test/Câu)
         </button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== MODAL CẤU HÌNH GEMINI API KEY & FIREBASE TỪ XA ==================== -->
-  <div id="settings-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4 my-8">
+  <!-- ==================== MODAL XEM TRƯỚC ĐỀ TRONG KHO LƯU TRỮ ==================== -->
+  <div id="bank-preview-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-slate-900 border border-amber-500/40 rounded-3xl max-w-4xl w-full p-6 shadow-2xl space-y-4 my-8">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <span class="text-[11px] font-bold uppercase text-amber-400" id="bank-preview-meta">Thông tin lưu trữ</span>
+          <h3 class="font-black text-base text-white mt-0.5" id="bank-preview-title">Xem trước đề thi</h3>
+        </div>
+        <button onclick="document.getElementById('bank-preview-modal').classList.add('hidden')" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="bank-preview-body" class="space-y-3 max-h-[62vh] overflow-y-auto pr-1 text-xs"></div>
+      <div class="flex justify-end gap-2 pt-3 border-t border-slate-800">
+        <button onclick="document.getElementById('bank-preview-modal').classList.add('hidden')" class="px-4 py-2 rounded-xl border border-slate-700 text-xs font-semibold text-slate-300">Đóng</button>
+        <button id="bank-preview-restore-btn" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black flex items-center gap-1.5">
+          <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Khôi Phục & Phát Hành Đề Này
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL CẤU HÌNH GEMINI API KEY & FIREBASE ==================== -->
+  <div id="settings-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
         <h3 class="font-extrabold text-base text-white flex items-center gap-2">
-          <i data-lucide="settings" class="w-5 h-5 text-amber-400"></i> Cấu Hình Gemini AI & Đồng Bộ Lớp Học Từ Xa
+          <i data-lucide="key" class="w-5 h-5 text-amber-400"></i> Cấu Hình Gemini API & Đồng Bộ Lớp Học
         </h3>
         <button onclick="closeSettingsModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
 
-      <div class="space-y-4">
-        <!-- Phần 1: Gemini API -->
-        <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2.5">
-          <label class="block text-xs font-bold text-indigo-300">1. Google Gemini API Key (Sinh đề & Chấm C++/Python):</label>
-          <input type="password" id="cfg-gemini-key" placeholder="AIzaSy..." class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3.5 py-2 text-xs font-mono text-amber-300 focus:outline-none focus:border-indigo-400">
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-indigo-300 mb-1">1. Google Gemini API Key (Sinh đề, sinh test & chấm C++/Python):</label>
+          <input type="password" id="cfg-gemini-key" placeholder="AIzaSy..." class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-xs font-mono text-amber-300 focus:outline-none focus:border-indigo-400">
+        </div>
 
-          <div class="flex items-center justify-between pt-1">
-            <label class="block text-xs font-bold text-blue-300">Mô hình Gemini AI:</label>
-            <button type="button" onclick="scanAvailableModels()" id="btn-scan-models" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold">
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-xs font-bold text-blue-300">2. Phiên bản Mô hình Gemini AI:</label>
+            <button type="button" onclick="scanAvailableModels()" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold">
               🔍 Dò Model khả dụng
             </button>
           </div>
-          <select id="cfg-gemini-model" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs font-mono text-blue-300">
-            <option value="AUTO">✨ TỰ ĐỘNG XOAY VÒNG MODEL SẴN SÀNG (Tránh lỗi 503/404)</option>
+          <select id="cfg-gemini-model" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-xs font-mono text-blue-300 focus:outline-none focus:border-blue-400">
+            <option value="AUTO">✨ TỰ ĐỘNG CHỌN MODEL SẴN SÀNG NHẤT (Khuyên dùng)</option>
             <option value="gemini-2.5-flash">gemini-2.5-flash</option>
             <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
-            <option value="gemini-2.0-flash">gemini-2.0-flash</option>
             <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+            <option value="gemini-2.0-flash">gemini-2.0-flash</option>
           </select>
-          <div id="model-scan-result" class="text-[11px] text-slate-400">Hệ thống tự động thử lần lượt các model hoạt động trên API Key của bạn.</div>
+          <div id="model-scan-result" class="mt-1 text-[11px] text-slate-400">Tự động xoay vòng model nếu bị quá tải.</div>
         </div>
 
-        <!-- Phần 2: Firebase Đồng bộ từ xa -->
-        <div class="p-3.5 rounded-xl bg-slate-950 border border-emerald-800/60 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <label class="block text-xs font-bold text-emerald-300">2. Đồng Bộ Đề Thi Từ Xa Cho Học Sinh (Firebase Realtime Database):</label>
-          </div>
-          <input type="text" id="cfg-firebase-url" placeholder="https://ten-du-an-default-rtdb.firebaseio.com" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3.5 py-2 text-xs font-mono text-emerald-300 focus:outline-none focus:border-emerald-400">
+        <div>
+          <label class="block text-xs font-bold text-emerald-300 mb-1">3. Firebase Realtime Database URL (Đồng bộ học sinh từ xa):</label>
+          <input type="text" id="cfg-firebase-url" placeholder="https://ten-du-an-default-rtdb.asia-southeast1.firebasedatabase.app" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-xs font-mono text-emerald-300 focus:outline-none focus:border-emerald-400">
+          <p class="text-[11px] text-slate-400 mt-1">Sau khi lưu URL Firebase, bấm nút <strong>Link Phòng Thi</strong> trên thanh trên cùng để gửi link cho học sinh.</p>
+        </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <div>
-              <label class="block text-[11px] font-bold text-slate-400 mb-1">Mã Phòng Thi (Để chia lớp):</label>
-              <input type="text" id="cfg-room-id" value="phong_hsg_thcs_01" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-1.5 text-xs font-mono text-amber-300">
-            </div>
-            <div class="flex items-end">
-              <button type="button" onclick="copyInviteRoomLink()" class="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center justify-center gap-1.5">
-                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Sao Chép Link Gửi Học Sinh
-              </button>
-            </div>
-          </div>
-
-          <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 text-[11px] text-slate-300 space-y-1">
-            <p class="font-bold text-amber-300">Tại sao học sinh từ xa chưa thấy đề nếu chưa cấu hình?</p>
-            <p>• Nếu không nhập Firebase URL, đề chỉ lưu trong trình duyệt máy giáo viên.</p>
-            <p>• Tạo 1 Realtime Database miễn phí trên Firebase → vào tab <strong>Rules</strong> đặt <code class="text-emerald-400">".read": true, ".write": true</code> → dán URL vào ô trên và bấm <strong>Sao Chép Link Gửi Học Sinh</strong>.</p>
-          </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">4. Mã Phòng Thi (Dùng chung cho Giáo viên & Học sinh):</label>
+          <input type="text" id="cfg-room-code" value="hsg_thcs_2026" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2 text-xs font-mono text-white">
         </div>
       </div>
 
       <div class="flex justify-end gap-2 pt-3 border-t border-slate-800">
         <button onclick="closeSettingsModal()" class="px-4 py-2 rounded-xl border border-slate-700 text-xs font-semibold text-slate-300">Hủy</button>
-        <button onclick="saveAllSettings()" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black">Lưu & Kích Hoạt Đồng Bộ</button>
+        <button onclick="saveAllSettings()" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black">Lưu Cấu Hình</button>
       </div>
     </div>
   </div>
@@ -596,372 +621,322 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL XEM TRƯỚC ĐỀ THI TRONG KHO LƯU TRỮ ==================== -->
-  <div id="exambank-preview-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-slate-900 border border-indigo-500/50 rounded-2xl max-w-4xl w-full p-6 shadow-2xl space-y-4 my-8">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <div>
-          <span class="px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 text-[11px] font-bold">XEM TRƯỚC ĐỀ TRONG KHO</span>
-          <h3 class="font-extrabold text-base text-white mt-1" id="preview-bank-title">Tên đề thi</h3>
-        </div>
-        <button onclick="document.getElementById('exambank-preview-modal').classList.add('hidden')" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
-      </div>
-      <div id="preview-bank-body" class="space-y-3 max-h-[62vh] overflow-y-auto pr-1 text-xs"></div>
-      <div class="flex justify-end gap-2 pt-3 border-t border-slate-800">
-        <button onclick="document.getElementById('exambank-preview-modal').classList.add('hidden')" class="px-4 py-2 rounded-xl border border-slate-700 text-xs font-semibold text-slate-300">Đóng</button>
-        <button id="preview-bank-activate-btn" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black flex items-center gap-1.5">
-          <i data-lucide="check-circle" class="w-4 h-4"></i> Phát Hành Đề Này Cho Học Sinh
-        </button>
-      </div>
-    </div>
-  </div>
-
   <script>
-    // ==================== HỆ THỐNG THÔNG BÁO TOAST & CONFIRM THAY CHO ALERT() ====================
-    function showToast(message, type = 'INFO') {
-      const container = document.getElementById('toast-container');
-      const toast = document.createElement('div');
-      const styles = {
-        SUCCESS: 'bg-emerald-950 border-emerald-500 text-emerald-200',
-        ERROR: 'bg-rose-950 border-rose-500 text-rose-200',
-        WARNING: 'bg-amber-950 border-amber-500 text-amber-200',
-        INFO: 'bg-slate-900 border-blue-500 text-blue-200'
-      };
-      toast.className = `pointer-events-auto p-3.5 rounded-xl border shadow-2xl text-xs font-semibold leading-relaxed transition-all duration-300 ${styles[type] || styles.INFO}`;
-      toast.innerHTML = message;
-      container.appendChild(toast);
-      setTimeout(() => {
-        toast.style.opacity = '0';
-        setTimeout(() => toast.remove(), 300);
-      }, 4500);
-    }
-
-    function showConfirmDialog(title, message, onConfirm) {
-      const modal = document.getElementById('custom-confirm-modal');
-      document.getElementById('confirm-modal-title').innerText = title;
-      document.getElementById('confirm-modal-message').innerText = message;
-      modal.classList.remove('hidden');
-
-      const btnOk = document.getElementById('confirm-modal-ok');
-      const btnCancel = document.getElementById('confirm-modal-cancel');
-
-      const cleanup = () => {
-        modal.classList.add('hidden');
-        btnOk.onclick = null;
-        btnCancel.onclick = null;
-      };
-
-      btnCancel.onclick = cleanup;
-      btnOk.onclick = () => {
-        cleanup();
-        onConfirm();
-      };
-    }
-
-    // ==================== ĐỀ MẪU CHUẨN 5 CÂU THEO MA TRẬN CẤU TRÚC ĐỀ THCS (THANG 20 ĐIỂM) ====================
-    const OFFICIAL_THCS_SAMPLE_EXAM = {
-      examId: 'THCS-STD-2026',
-      modeLabel: 'Đề chuẩn ma trận HSG THCS (5 câu • 20 điểm)',
-      title: 'Đề luyện thi HSG Tin học THCS - Chuẩn Cấu Trúc (Thang 20 điểm)',
+    // ==================== ĐỀ MẪU CHUẨN 5 CÂU (MỖI CÂU 20 TEST NGẪU NHIÊN & BIÊN LỚN) ====================
+    const OFFICIAL_THCS_EXAM = {
+      examId: 'THCS-HSG-2026-01',
+      modeLabel: 'Đề Trọn Gói Chuẩn Cấu Trúc THCS (5 Câu - 20đ)',
+      title: 'Đề luyện tập chuẩn Cấu trúc HSG Tin học THCS (5 Câu - 20 điểm)',
       problems: [
         {
           id: 1,
           fileCode: 'CAU1',
-          topic: 'Cấu trúc lặp & Rẽ nhánh',
-          bloomLevel: 'Biết: 100%',
-          title: 'Câu 1. (4,0 điểm) Tính tiền điện bậc thang',
-          statement: 'Để khuyến khích tiết kiệm điện năng, công ty điện lực áp dụng biểu giá tính tiền điện sinh hoạt theo số kWh tiêu thụ <b>N</b> trong tháng như sau:<br>• Từ 1 đến 50 kWh đầu tiên: giá <b>1.500</b> đồng/kWh.<br>• Từ kWh thứ 51 đến 100: giá <b>2.000</b> đồng/kWh.<br>• Từ kWh thứ 101 trở đi: giá <b>2.500</b> đồng/kWh.<br><b>Yêu cầu:</b> Cho số nguyên dương N là số kWh điện tiêu thụ, hãy tính tổng số tiền điện phải trả.',
-          inputDesc: 'Một số nguyên dương N (1 ≤ N ≤ 10<sup>6</sup>) đọc từ thiết bị vào chuẩn (stdin).',
-          outputDesc: 'Một số nguyên duy nhất là tổng số tiền điện phải trả (đồng) in ra thiết bị ra chuẩn (stdout).',
+          topic: 'Cấu trúc rẽ nhánh & lặp',
+          cognitiveLevel: 'Biết: 100%',
+          points: 4.0,
+          title: 'Câu 1. (4,0 điểm) Đếm số chia hết trong đoạn',
+          statement: 'Cho ba số nguyên dương <b>A</b>, <b>B</b> và <b>K</b> (1 ≤ A ≤ B ≤ 10<sup>9</sup>, 1 ≤ K ≤ 10<sup>9</sup>).<br><b>Yêu cầu:</b> Hãy đếm xem trong đoạn các số nguyên từ <b>A</b> đến <b>B</b> (tính cả A và B) có bao nhiêu số chia hết cho <b>K</b>.',
+          inputDesc: 'Một dòng duy nhất chứa ba số nguyên dương A, B, K cách nhau bởi dấu cách.',
+          outputDesc: 'Một số nguyên duy nhất là số lượng các số chia hết cho K trong đoạn [A, B].',
           examples: [
-            { input: '40', output: '60000', explain: '40 × 1500 = 60000.' },
-            { input: '120', output: '225000', explain: '50×1500 + 50×2000 + 20×2500 = 75000 + 100000 + 50000 = 225000.' }
+            { input: '3 14 4', output: '3', explain: 'Trong đoạn [3, 14] có 3 số chia hết cho 4 là: 4, 8, 12.' },
+            { input: '5 7 4', output: '0', explain: 'Không có số nào trong đoạn [5, 7] chia hết cho 4.' }
           ],
-          constraints: ['100% số test có 1 ≤ N ≤ 10<sup>6</sup> (Mức độ Nhận biết: cấu trúc rẽ nhánh/lặp cơ bản).'],
-          referenceJs: `const n = BigInt(input.trim());
-let ans = 0n;
-if (n <= 50n) ans = n * 1500n;
-else if (n <= 100n) ans = 50n * 1500n + (n - 50n) * 2000n;
-else ans = 50n * 1500n + 50n * 2000n + (n - 100n) * 2500n;
-return ans.toString();`,
+          constraints: [
+            'Có 60% số test tương ứng với 2,4 điểm có B ≤ 10<sup>6</sup> (có thể dùng vòng lặp for);',
+            'Có 40% số test tương ứng với 1,6 điểm có B ≤ 10<sup>9</sup>.'
+          ],
+          referenceJs: `const toks = input.trim().split(/\\s+/).map(BigInt);
+const A = toks[0], B = toks[1], K = toks[2];
+return (B / K - (A - 1n) / K).toString();`,
           tests: [
-            { input: '40', output: '60000' },
-            { input: '120', output: '225000' },
-            { input: '1', output: '1500' },
-            { input: '50', output: '75000' },
-            { input: '51', output: '77000' },
-            { input: '100', output: '175000' },
-            { input: '101', output: '177500' },
-            { input: '200', output: '425000' },
-            { input: '1000', output: '2425000' },
-            { input: '1000000', output: '2499925000' }
+            { input: '3 14 4', output: '3' },
+            { input: '5 7 4', output: '0' },
+            { input: '1 1 1', output: '1' },
+            { input: '1 1 2', output: '0' },
+            { input: '4 4 4', output: '1' },
+            { input: '4 4 3', output: '0' },
+            { input: '1 10 2', output: '5' },
+            { input: '17 89 7', output: '10' },
+            { input: '124 987 13', output: '66' },
+            { input: '100 100 100', output: '1' },
+            { input: '1 1000000 1', output: '1000000' },
+            { input: '34567 987654 29', output: '32865' },
+            { input: '1000000 1000000 1000000', output: '1' },
+            { input: '999999 1000000 1000000', output: '1' },
+            { input: '999998 999999 1000000', output: '0' },
+            { input: '1 1000000000 1', output: '1000000000' },
+            { input: '1 1000000000 3', output: '333333333' },
+            { input: '123456789 987654321 97', output: '8909253' },
+            { input: '500000000 1000000000 100000000', output: '6' },
+            { input: '999999999 1000000000 1000000000', output: '1' }
           ]
         },
         {
           id: 2,
           fileCode: 'CAU2',
-          topic: 'Xâu kí tự (Chuẩn hóa & Giải nén)',
-          bloomLevel: 'Hiểu: 70% • Vận dụng: 30%',
-          title: 'Câu 2. (4,0 điểm) Giải nén mật thư',
-          statement: 'Trong một trò chơi mật mã, một xâu kí tự gồm toàn chữ cái in hoa được nén theo quy tắc: mỗi chữ cái in hoa đi kèm ngay sau nó là một số nguyên dương <b>K</b> cho biết số lần lặp lại liên tiếp của chữ cái đó.<br>Ví dụ: xâu <code>A3B1C4</code> khi giải nén sẽ thu được <code>AAABCCCC</code>.<br><b>Yêu cầu:</b> Cho xâu đã nén <b>S</b>, hãy khôi phục lại xâu ban đầu trước khi nén.',
-          inputDesc: 'Một dòng duy nhất chứa xâu đã nén S có độ dài không quá 200 kí tự, chỉ gồm chữ cái in hoa (\'A\'..\'Z\') và các chữ số (\'0\'..\'9\'). Đảm bảo độ dài xâu sau giải nén không quá 10<sup>4</sup> kí tự.',
-          outputDesc: 'In ra xâu ban đầu sau khi giải nén.',
+          topic: 'Xâu kí tự',
+          cognitiveLevel: 'Hiểu: 70% • Vận dụng: 30%',
+          points: 4.0,
+          title: 'Câu 2. (4,0 điểm) Giải nén xâu kí tự',
+          statement: 'Để tiết kiệm dung lượng lưu trữ dữ liệu văn bản, người ta nén một xâu kí tự gồm các chữ cái in hoa bằng cách thay thế một dãy các kí tự giống nhau liên tiếp bởi số lần lặp lại (là một số nguyên dương) đứng ngay trước kí tự đó. Ví dụ: xâu <code>AAABCCCC</code> được nén thành <code>3A1B4C</code>.<br><b>Yêu cầu:</b> Cho một xâu đã nén <b>S</b>, hãy khôi phục lại xâu ban đầu trước khi nén.',
+          inputDesc: 'Một dòng duy nhất chứa xâu đã nén S (độ dài S ≤ 200, độ dài xâu gốc sau giải nén không quá 10<sup>4</sup> kí tự).',
+          outputDesc: 'Ghi ra xâu kí tự ban đầu sau khi giải nén.',
           examples: [
-            { input: 'A3B1C4', output: 'AAABCCCC', explain: '3 kí tự A, 1 kí tự B và 4 kí tự C ghép liên tiếp.' },
-            { input: 'H2S1G10', output: 'HHSGGGGGGGGGG', explain: '2 chữ H, 1 chữ S và 10 chữ G.' }
+            { input: '3A1B4C', output: 'AAABCCCC', explain: '3 chữ A, tiếp theo 1 chữ B và 4 chữ C.' },
+            { input: '12X2Y', output: 'XXXXXXXXXXXXYY', explain: '12 chữ X liên tiếp và 2 chữ Y liên tiếp.' }
           ],
           constraints: [
-            '70% số test có số lần lặp K là số có 1 chữ số (1 ≤ K ≤ 9);',
-            '30% số test có số lần lặp K gồm nhiều chữ số (1 ≤ K ≤ 1000).'
+            'Có 70% số test (2,8 điểm) các số lần lặp đều có 1 chữ số (từ 1 đến 9);',
+            'Có 30% số test (1,2 điểm) các số lần lặp có thể có nhiều chữ số (từ 1 đến 1000).'
           ],
           referenceJs: `const s = input.trim();
-let res = '';
-let i = 0;
-while (i < s.length) {
-  const ch = s[i++];
-  let numStr = '';
-  while (i < s.length && s[i] >= '0' && s[i] <= '9') {
-    numStr += s[i++];
+let res = '', num = 0;
+for (let i = 0; i < s.length; i++) {
+  const ch = s[i];
+  if (ch >= '0' && ch <= '9') {
+    num = num * 10 + Number(ch);
+  } else {
+    res += ch.repeat(num || 1);
+    num = 0;
   }
-  const count = numStr ? parseInt(numStr, 10) : 1;
-  res += ch.repeat(count);
 }
 return res;`,
           tests: [
-            { input: 'A3B1C4', output: 'AAABCCCC' },
-            { input: 'H2S1G10', output: 'HHSGGGGGGGGGG' },
-            { input: 'Z5', output: 'ZZZZZ' },
-            { input: 'T1I1N1', output: 'TIN' },
-            { input: 'X12Y3', output: 'XXXXXXXXXXXXYYY' },
-            { input: 'A1B2C3D4', output: 'ABBCCCDDDD' },
-            { input: 'M15', output: 'MMMMMMMMMMMMMMM' },
-            { input: 'L1A1O1C1A1I1', output: 'LAOCAI' },
-            { input: 'K20', output: 'KKKKKKKKKKKKKKKKKKKK' },
-            { input: 'P2Q1R12', output: 'PPQRRRRRRRRRRRR' }
+            { input: '3A1B4C', output: 'AAABCCCC' },
+            { input: '12X2Y', output: 'XXXXXXXXXXXXYY' },
+            { input: '1A', output: 'A' },
+            { input: '1Z', output: 'Z' },
+            { input: '5Z', output: 'ZZZZZ' },
+            { input: '9M', output: 'MMMMMMMMM' },
+            { input: '2H1E2L1O', output: 'HHELLO' },
+            { input: '1T1H1C1S', output: 'THCS' },
+            { input: '4M3N2P1Q', output: 'MMMMNNNPPQ' },
+            { input: '2A3B2A', output: 'AABBBA' },
+            { input: '7K8L9M', output: 'KKKKKKKLLLLLLLLMMMMMMMMM' },
+            { input: '1C2O3D4E', output: 'COODDDEEEE' },
+            { input: '6X1Y6X', output: 'XXXXXXYXXXXXX' },
+            { input: '3R4S5T6U', output: 'RRRSSSSTTTTTUUUUUU' },
+            { input: '10A1B10A', output: 'AAAAAAAAAABAAAAAAAAAA' },
+            { input: '15K', output: 'KKKKKKKKKKKKKKK' },
+            { input: '25P1Q30R', output: 'PPPPPPPPPPPPPPPPPPPPPPPPPPRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR'.replace('PR', 'PQR') },
+            { input: '100A', output: 'A'.repeat(100) },
+            { input: '50X50Y', output: 'X'.repeat(50) + 'Y'.repeat(50) },
+            { input: '250Z', output: 'Z'.repeat(250) }
           ]
         },
         {
           id: 3,
           fileCode: 'CAU3',
-          topic: 'Số học (Số bậc thang & Ước/Nguyên tố)',
-          bloomLevel: 'Hiểu: 40% • Vận dụng: 60%',
+          topic: 'Số học',
+          cognitiveLevel: 'Hiểu: 40% • Vận dụng: 60%',
+          points: 4.0,
           title: 'Câu 3. (4,0 điểm) Số bậc thang nguyên tố',
-          statement: 'Một số nguyên dương được gọi là <b>số bậc thang</b> nếu nó có ít nhất 2 chữ số và các chữ số từ trái sang phải tạo thành một dãy không giảm (chữ số đứng sau lớn hơn hoặc bằng chữ số đứng trước). Ví dụ: 12, 133, 2579 là các số bậc thang; 5, 32, 142 không phải là số bậc thang.<br><b>Yêu cầu:</b> Cho hai số nguyên dương <b>A</b> và <b>B</b>. Hãy đếm xem trong đoạn từ A đến B có bao nhiêu số vừa là <b>số nguyên tố</b>, vừa là <b>số bậc thang</b>.',
-          inputDesc: 'Hai số nguyên dương A và B trên một dòng (1 ≤ A ≤ B ≤ 10<sup>6</sup>).',
-          outputDesc: 'Một số nguyên duy nhất là số lượng số nguyên tố bậc thang trong đoạn [A, B].',
+          statement: 'Một số nguyên dương có từ 2 chữ số trở lên được gọi là <b>số bậc thang</b> nếu các chữ số của nó kể từ trái sang phải tăng dần một cách nghiêm ngặt (chữ số đứng sau lớn hơn hẳn chữ số đứng trước). Ví dụ: <code>1249</code>, <code>37</code> là các số bậc thang; còn <code>1225</code>, <code>53</code>, <code>7</code> không phải số bậc thang.<br><b>Yêu cầu:</b> Cho hai số nguyên dương <b>L</b> và <b>R</b> (10 ≤ L ≤ R ≤ 10<sup>6</sup>), hãy đếm xem trong đoạn [L, R] có bao nhiêu số vừa là <b>số bậc thang</b> vừa là <b>số nguyên tố</b>.',
+          inputDesc: 'Một dòng chứa hai số nguyên dương L và R cách nhau một dấu cách.',
+          outputDesc: 'Một số nguyên duy nhất là số lượng số bậc thang nguyên tố trong đoạn [L, R].',
           examples: [
-            { input: '10 30', output: '5', explain: 'Các số nguyên tố bậc thang trong [10, 30] là: 11, 13, 17, 19, 23 (tổng cộng 5 số).' }
+            { input: '10 30', output: '5', explain: 'Các số bậc thang nguyên tố trong [10, 30] là: 13, 17, 19, 23, 29.' }
           ],
           constraints: [
-            '40% số test có 1 ≤ A ≤ B ≤ 10<sup>3</sup>;',
-            '60% số test có 1 ≤ A ≤ B ≤ 10<sup>6</sup>.'
+            'Có 40% số test (1,6 điểm) với R ≤ 10<sup>3</sup>;',
+            'Có 60% số test (2,4 điểm) với R ≤ 10<sup>6</sup>.'
           ],
-          referenceJs: `const [A, B] = input.trim().split(/\\s+/).map(Number);
-const isPrime = (n) => {
-  if (n < 2) return false;
-  if (n === 2) return true;
-  if (n % 2 === 0) return false;
-  for (let i = 3; i * i <= n; i += 2) if (n % i === 0) return false;
+          referenceJs: `const [L, R] = input.trim().split(/\\s+/).map(Number);
+const isPrime = (x) => {
+  if (x < 2) return false;
+  for (let i = 2; i * i <= x; i++) if (x % i === 0) return false;
   return true;
 };
-const isStep = (n) => {
-  if (n < 10) return false;
-  const s = String(n);
-  for (let i = 1; i < s.length; i++) if (s[i] < s[i - 1]) return false;
+const isStep = (x) => {
+  const s = String(x);
+  if (s.length < 2) return false;
+  for (let i = 1; i < s.length; i++) if (s[i] <= s[i - 1]) return false;
   return true;
 };
-let cnt = 0;
-for (let x = A; x <= B; x++) {
-  if (isStep(x) && isPrime(x)) cnt++;
-}
-return String(cnt);`,
+let ans = 0;
+for (let x = L; x <= R; x++) if (isStep(x) && isPrime(x)) ans++;
+return String(ans);`,
           tests: [
             { input: '10 30', output: '5' },
-            { input: '1 10', output: '0' },
-            { input: '11 11', output: '1' },
-            { input: '30 50', output: '2' },
-            { input: '100 200', output: '10' },
-            { input: '1 100', output: '13' },
-            { input: '1 1000', output: '47' },
-            { input: '1000 5000', output: '91' },
-            { input: '1 100000', output: '263' },
-            { input: '1 1000000', output: '543' }
+            { input: '10 10', output: '0' },
+            { input: '13 13', output: '1' },
+            { input: '14 16', output: '0' },
+            { input: '10 20', output: '3' },
+            { input: '30 35', output: '0' },
+            { input: '10 100', output: '12' },
+            { input: '100 200', output: '7' },
+            { input: '235 678', output: '7' },
+            { input: '10 1000', output: '26' },
+            { input: '1234 5678', output: '12' },
+            { input: '10 10000', output: '41' },
+            { input: '12345 67890', output: '11' },
+            { input: '10 100000', output: '52' },
+            { input: '123456 234567', output: '1' },
+            { input: '234567 999999', output: '0' },
+            { input: '10 500000', output: '53' },
+            { input: '100000 1000000', output: '1' },
+            { input: '999999 1000000', output: '0' },
+            { input: '10 1000000', output: '53' }
           ]
         },
         {
           id: 4,
           fileCode: 'CAU4',
-          topic: 'Mảng một chiều (Sắp xếp & Tìm kiếm nhị phân)',
-          bloomLevel: 'Hiểu: 20% • Vận dụng: 80%',
-          title: 'Câu 4. (4,0 điểm) Cặp đôi hoàn hảo',
-          statement: 'Trong hội trại Tin học THCS có <b>N</b> bạn học sinh tham gia trò chơi ghép cặp, bạn thứ i mang thẻ điểm số nguyên <b>A<sub>i</sub></b>. Ban tổ chức chọn trước một con số may mắn <b>S</b>.<br><b>Yêu cầu:</b> Hãy đếm xem có bao nhiêu cặp chỉ số <code>(i, j)</code> với <code>1 ≤ i < j ≤ N</code> sao cho tổng điểm của hai bạn đúng bằng S (tức là <code>A<sub>i</sub> + A<sub>j</sub> = S</code>).',
-          inputDesc: 'Dòng đầu tiên chứa hai số nguyên N và S (2 ≤ N ≤ 10<sup>5</sup>; |S| ≤ 2×10<sup>9</sup>).<br>Dòng thứ hai chứa N số nguyên A<sub>1</sub>, A<sub>2</sub>, ..., A<sub>N</sub> (|A<sub>i</sub>| ≤ 10<sup>9</sup>).',
-          outputDesc: 'Một số nguyên duy nhất là số lượng cặp (i, j) thỏa mãn yêu cầu.',
+          topic: 'Xử lý trên mảng một chiều',
+          cognitiveLevel: 'Hiểu: 20% • Vận dụng: 80%',
+          points: 4.0,
+          title: 'Câu 4. (4,0 điểm) Đếm cặp phần tử đặc biệt',
+          statement: 'Cho dãy gồm <b>N</b> số nguyên dương A<sub>1</sub>, A<sub>2</sub>, ..., A<sub>N</sub> và một số nguyên dương <b>S</b>.<br><b>Yêu cầu:</b> Hãy đếm số lượng cặp chỉ số (i, j) với 1 ≤ i < j ≤ N sao cho tổng hai phần tử <b>A<sub>i</sub> + A<sub>j</sub> = S</b>.',
+          inputDesc: 'Dòng đầu tiên chứa hai số nguyên dương N và S (2 ≤ N ≤ 10<sup>5</sup>, 1 ≤ S ≤ 10<sup>9</sup>).<br>Dòng thứ hai chứa N số nguyên dương A<sub>1</sub>, A<sub>2</sub>, ..., A<sub>N</sub> (1 ≤ A<sub>i</sub> ≤ 10<sup>9</sup>).',
+          outputDesc: 'Một số nguyên duy nhất là số cặp (i, j) thỏa mãn điều kiện đề bài.',
           examples: [
-            { input: '5 6\n1 5 7 -1 5', output: '3', explain: 'Có 3 cặp tổng bằng 6: (1, 5) ở vị trí (1,2), (1, 5) ở vị trí (1,5) và (7, -1) ở vị trí (3,4).' }
+            { input: '5 6\n1 5 3 3 2', output: '2', explain: 'Có 2 cặp có tổng bằng 6 là: (A1, A2) = (1, 5) và (A3, A4) = (3, 3).' }
           ],
           constraints: [
-            '20% số test có N ≤ 10<sup>3</sup>;',
-            '80% số test có N ≤ 10<sup>5</sup>.'
+            'Có 50% số test (2,0 điểm) với N ≤ 10<sup>3</sup>;',
+            'Có 50% số test (2,0 điểm) với N ≤ 10<sup>5</sup>.'
           ],
-          referenceJs: `const toks = input.trim().split(/\\s+/);
-const N = Number(toks[0]);
-const S = BigInt(toks[1]);
+          referenceJs: `const nums = input.trim().split(/\\s+/).map(Number);
+const N = nums[0], S = nums[1];
 const freq = new Map();
 let ans = 0n;
 for (let i = 0; i < N; i++) {
-  const x = BigInt(toks[2 + i]);
+  const x = nums[2 + i];
   const need = S - x;
-  if (freq.has(need)) ans += freq.get(need);
-  freq.set(x, (freq.get(x) || 0n) + 1n);
+  if (freq.has(need)) ans += BigInt(freq.get(need));
+  freq.set(x, (freq.get(x) || 0) + 1);
 }
 return ans.toString();`,
           tests: [
-            { input: '5 6\n1 5 7 -1 5', output: '3' },
-            { input: '4 10\n5 5 5 5', output: '6' },
-            { input: '4 100\n1 2 3 4', output: '0' },
-            { input: '6 0\n-3 3 -3 3 0 0', output: '5' },
-            { input: '5 7\n1 2 3 4 5', output: '2' },
+            { input: '5 6\n1 5 3 3 2', output: '2' },
             { input: '2 10\n5 5', output: '1' },
             { input: '2 10\n4 5', output: '0' },
-            { input: '7 8\n4 4 4 2 6 1 7', output: '5' },
-            { input: '5 -5\n-2 -3 -1 -4 0', output: '2' },
-            { input: '6 10\n1 9 2 8 3 7', output: '3' }
+            { input: '2 1\n1 1', output: '0' },
+            { input: '4 6\n3 3 3 3', output: '6' },
+            { input: '4 10\n1 2 3 4', output: '0' },
+            { input: '6 7\n1 6 2 5 3 4', output: '3' },
+            { input: '5 100\n50 50 50 50 50', output: '10' },
+            { input: '6 5\n1 4 1 4 2 3', output: '5' },
+            { input: '3 4\n2 2 2', output: '3' },
+            { input: '5 8\n1 2 3 4 5', output: '1' },
+            { input: '8 15\n7 8 9 6 10 5 1 14', output: '4' },
+            { input: '10 11\n1 2 3 4 5 6 7 8 9 10', output: '5' },
+            { input: '7 1000000000\n500000000 500000000 1 999999999 250000000 750000000 500000000', output: '5' },
+            { input: '6 2\n1 1 1 1 1 1', output: '15' },
+            { input: '9 12\n6 6 6 6 1 11 2 10 12', output: '8' },
+            { input: '10 20\n10 10 10 10 10 10 10 10 10 10', output: '45' },
+            { input: '12 13\n1 12 2 11 3 10 4 9 5 8 6 7', output: '6' },
+            { input: '15 10\n5 5 5 5 5 1 9 2 8 3 7 4 6 10 10', output: '14' },
+            { input: '20 100\n' + Array(20).fill(50).join(' '), output: '190' }
           ]
         },
         {
           id: 5,
           fileCode: 'CAU5',
-          topic: 'Kỹ thuật mở rộng (Hai con trỏ / Cộng dồn)',
-          bloomLevel: 'Hiểu: 20% • Vận dụng: 80%',
-          title: 'Câu 5. (4,0 điểm) Đoạn con dài nhất không vượt ngưỡng',
-          statement: 'Cho dãy gồm <b>N</b> số nguyên dương A<sub>1</sub>, A<sub>2</sub>, ..., A<sub>N</sub> biểu thị năng lượng tiêu thụ của từng trạm phát sóng và một giới hạn năng lượng cho phép <b>K</b>.<br><b>Yêu cầu:</b> Hãy tìm độ dài lớn nhất của một đoạn con các phần tử liên tiếp <code>A<sub>L</sub>, A<sub>L+1</sub>, ..., A<sub>R</sub></code> (1 ≤ L ≤ R ≤ N) sao cho tổng các phần tử trong đoạn đó <b>nhỏ hơn hoặc bằng K</b>. Nếu không có đoạn nào thỏa mãn, in ra <code>0</code>.',
-          inputDesc: 'Dòng đầu tiên chứa hai số nguyên dương N và K (1 ≤ N ≤ 10<sup>5</sup>; 1 ≤ K ≤ 10<sup>14</sup>).<br>Dòng thứ hai chứa N số nguyên dương A<sub>1</sub>, A<sub>2</sub>, ..., A<sub>N</sub> (1 ≤ A<sub>i</sub> ≤ 10<sup>9</sup>).',
+          topic: 'Kỹ thuật giải bài toán mở rộng',
+          cognitiveLevel: 'Hiểu: 20% • Vận dụng: 80%',
+          points: 4.0,
+          title: 'Câu 5. (4,0 điểm) Đoạn con liên tiếp tổng không vượt quá K',
+          statement: 'Cho một dãy gồm <b>N</b> số nguyên dương A<sub>1</sub>, A<sub>2</sub>, ..., A<sub>N</sub> và một số nguyên dương <b>K</b>.<br><b>Yêu cầu:</b> Hãy tìm độ dài lớn nhất của một đoạn con gồm các phần tử liên tiếp A<sub>L</sub>, A<sub>L+1</sub>, ..., A<sub>R</sub> (1 ≤ L ≤ R ≤ N) sao cho tổng các phần tử trong đoạn đó <b>không vượt quá K</b> (tức là A<sub>L</sub> + A<sub>L+1</sub> + ... + A<sub>R</sub> ≤ K). Nếu không có đoạn nào thỏa mãn, ghi ra <code>0</code>.',
+          inputDesc: 'Dòng đầu chứa hai số nguyên dương N và K (1 ≤ N ≤ 10<sup>5</sup>, 1 ≤ K ≤ 10<sup>14</sup>).<br>Dòng thứ hai chứa N số nguyên dương A<sub>1</sub>, A<sub>2</sub>, ..., A<sub>N</sub> (1 ≤ A<sub>i</sub> ≤ 10<sup>9</sup>).',
           outputDesc: 'Một số nguyên duy nhất là độ dài lớn nhất tìm được.',
           examples: [
-            { input: '6 8\n3 1 2 7 4 2', output: '3', explain: 'Đoạn con liên tiếp [3, 1, 2] có tổng bằng 6 ≤ 8 với độ dài 3 là lớn nhất.' }
+            { input: '6 8\n3 1 2 5 1 1', output: '3', explain: 'Đoạn con liên tiếp dài nhất có tổng ≤ 8 có độ dài là 3 (ví dụ [3, 1, 2] tổng 6 hoặc [5, 1, 1] tổng 7).' }
           ],
           constraints: [
-            '20% số test có 1 ≤ N ≤ 500;',
-            '80% số test có 1 ≤ N ≤ 10<sup>5</sup> (Sử dụng kỹ thuật Hai con trỏ hoặc Mảng cộng dồn + Tìm kiếm nhị phân).'
+            'Có 40% số test (1,6 điểm) với N ≤ 500;',
+            'Có 60% số test (2,4 điểm) với N ≤ 10<sup>5</sup> (Gợi ý: Kỹ thuật Hai con trỏ / Cửa sổ trượt).'
           ],
-          referenceJs: `const toks = input.trim().split(/\\s+/);
-const N = Number(toks[0]);
-const K = BigInt(toks[1]);
-const a = [];
-for (let i = 0; i < N; i++) a.push(BigInt(toks[2 + i]));
+          referenceJs: `const toks = input.trim().split(/\\s+/).map(BigInt);
+const N = Number(toks[0]), K = toks[1];
 let left = 0, sum = 0n, best = 0;
 for (let right = 0; right < N; right++) {
-  sum += a[right];
+  sum += toks[2 + right];
   while (sum > K && left <= right) {
-    sum -= a[left];
+    sum -= toks[2 + left];
     left++;
   }
   if (right - left + 1 > best) best = right - left + 1;
 }
 return String(best);`,
           tests: [
-            { input: '6 8\n3 1 2 7 4 2', output: '3' },
+            { input: '6 8\n3 1 2 5 1 1', output: '3' },
+            { input: '1 5\n5', output: '1' },
+            { input: '1 4\n5', output: '0' },
+            { input: '1 1\n1', output: '1' },
+            { input: '5 10\n2 2 2 2 2', output: '5' },
             { input: '4 3\n5 6 7 8', output: '0' },
-            { input: '5 15\n1 2 3 4 5', output: '5' },
-            { input: '5 5\n5 5 5 5 5', output: '1' },
-            { input: '7 10\n2 3 1 2 4 3 1', output: '4' },
-            { input: '1 10\n10', output: '1' },
-            { input: '1 9\n10', output: '0' },
-            { input: '6 7\n1 1 1 1 1 1', output: '6' },
-            { input: '5 100\n20 30 40 50 10', output: '3' },
-            { input: '8 12\n4 2 1 5 1 1 2 6', output: '5' }
+            { input: '7 7\n1 2 1 1 2 1 3', output: '5' },
+            { input: '6 9\n4 2 1 1 1 5', output: '5' },
+            { input: '5 15\n10 1 2 3 4', output: '4' },
+            { input: '4 100\n25 25 25 25', output: '4' },
+            { input: '6 6\n2 3 1 1 1 2', output: '4' },
+            { input: '8 12\n9 4 3 2 1 1 1 8', output: '6' },
+            { input: '10 5\n1 1 1 1 1 1 1 1 1 1', output: '5' },
+            { input: '7 10\n10 10 10 10 10 10 10', output: '1' },
+            { input: '6 3000000000\n1000000000 1000000000 1000000000 1000000000 1000000000 1000000000', output: '3' },
+            { input: '5 2999999999\n1000000000 1000000000 1000000000 1000000000 1000000000', output: '2' },
+            { input: '9 20\n7 3 8 2 5 1 4 6 9', output: '5' },
+            { input: '12 18\n4 5 2 3 1 6 2 2 1 3 7 2', output: '6' },
+            { input: '15 25\n8 3 4 2 1 5 6 2 3 1 4 2 7 3 5', output: '8' },
+            { input: '20 100000000000000\n' + Array(20).fill(1000000000).join(' '), output: '20' }
           ]
         }
       ]
     };
 
-    // ==================== STATE TOÀN CỤC & ĐỒNG BỘ TỪ XA QUA URL (?fb=...&room=...) ====================
-    function createInitialExamBank() {
-      return [
-        {
-          bankId: 'BANK-STD-2026',
-          exam: OFFICIAL_THCS_SAMPLE_EXAM,
-          savedAt: 'Mặc định hệ thống',
-          sourceType: 'Đề mẫu chuẩn'
+    // ==================== STATE TOÀN CỤC & KHO LƯU TRỮ ĐỀ THI ====================
+    const STORAGE_KEY_MAIN = 'thcs_hsg_tin_state_v4';
+
+    function loadInitialState() {
+      let saved = null;
+      try {
+        saved = JSON.parse(localStorage.getItem(STORAGE_KEY_MAIN));
+      } catch (e) {}
+
+      if (saved && saved.exam && Array.isArray(saved.exam.problems) && saved.exam.problems.length === 5) {
+        if (!Array.isArray(saved.examBank)) {
+          saved.examBank = [createBankEntry(saved.exam, 'Đề mặc định hệ thống')];
         }
-      ];
+        if (!Array.isArray(saved.submissions)) saved.submissions = [];
+        return saved;
+      }
+
+      return {
+        exam: OFFICIAL_THCS_EXAM,
+        examBank: [createBankEntry(OFFICIAL_THCS_EXAM, 'Đề mẫu chuẩn THCS (20 test/câu)')],
+        submissions: []
+      };
     }
 
-    let appState = JSON.parse(localStorage.getItem('lc_hsg_thcs_v2')) || {
-      exam: OFFICIAL_THCS_SAMPLE_EXAM,
-      examBank: createInitialExamBank(),
-      submissions: []
-    };
-
-    // Đảm bảo dữ liệu cũ nâng cấp lên luôn có sẵn mảng examBank chứa đề hiện tại + đề mẫu chuẩn
-    function ensureExamBankIntegrity(state) {
-      if (!Array.isArray(state.examBank) || state.examBank.length === 0) {
-        state.examBank = createInitialExamBank();
-      }
-      if (state.exam && state.exam.examId && !state.examBank.some(item => item.exam?.examId === state.exam.examId)) {
-        state.examBank.unshift({
-          bankId: 'BANK-' + state.exam.examId,
-          exam: JSON.parse(JSON.stringify(state.exam)),
-          savedAt: new Date().toLocaleTimeString('vi-VN') + ' ' + new Date().toLocaleDateString('vi-VN'),
-          sourceType: 'Đề đã tạo trước đó'
-        });
-      }
-      if (!state.examBank.some(item => item.exam?.examId === OFFICIAL_THCS_SAMPLE_EXAM.examId)) {
-        state.examBank.push({
-          bankId: 'BANK-STD-2026',
-          exam: OFFICIAL_THCS_SAMPLE_EXAM,
-          savedAt: 'Mặc định hệ thống',
-          sourceType: 'Đề mẫu chuẩn'
-        });
-      }
-      return state;
+    function createBankEntry(examObj, sourceNote = 'Tự động lưu') {
+      const clonedExam = JSON.parse(JSON.stringify(examObj));
+      return {
+        bankId: 'BK_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6),
+        savedAt: new Date().toLocaleTimeString('vi-VN') + ' ' + new Date().toLocaleDateString('vi-VN'),
+        sourceNote,
+        exam: clonedExam
+      };
     }
 
-    appState = ensureExamBankIntegrity(appState);
-
+    let appState = loadInitialState();
     let currentSession = null;
     let activeProblemIdx = 0;
-    let studentDrafts = JSON.parse(localStorage.getItem('lc_hsg_student_drafts_v2')) || {};
-    let studentScores = JSON.parse(localStorage.getItem('lc_hsg_student_scores_v2')) || [0, 0, 0, 0, 0];
+    let selectedGenOption = 'OPTION_1_BY_TOPIC';
+    let studentDrafts = JSON.parse(localStorage.getItem('thcs_hsg_student_drafts_v4')) || {};
+    let studentScores = JSON.parse(localStorage.getItem('thcs_hsg_student_scores_v4')) || [0, 0, 0, 0, 0];
     let fbDb = null;
-    let fbRef = null;
     let examTimerSeconds = 150 * 60;
     let examTimerInterval = null;
-    let selectedGeminiOption = 'OPTION_TOPIC';
-
-    // Tự động đọc tham số URL (?fb=...&room=...) khi học sinh mở link từ xa
-    function parseUrlSyncParams() {
-      try {
-        const params = new URLSearchParams(window.location.search);
-        const fbParam = params.get('fb');
-        const roomParam = params.get('room');
-        if (fbParam && fbParam.startsWith('https://')) {
-          localStorage.setItem('lc_hsg_fb_url', fbParam.trim());
-          if (roomParam) localStorage.setItem('lc_hsg_room_id', roomParam.trim());
-          return true;
-        }
-      } catch (e) {
-        console.warn('URL param parse error:', e);
-      }
-      return false;
-    }
 
     document.addEventListener('DOMContentLoaded', () => {
-      const autoConnectedFromLink = parseUrlSyncParams();
-      initFirebaseSync(autoConnectedFromLink);
-
-      const topicSelect = document.getElementById('gemini-specific-topic-select');
-      if (topicSelect) {
-        topicSelect.addEventListener('change', () => {
-          document.getElementById('custom-5-questions-box').classList.toggle('hidden', topicSelect.value !== 'TOPIC_CUSTOM_5');
-        });
-      }
-
+      applyUrlSyncParams();
+      initFirebaseSync();
       if (window.lucide) lucide.createIcons();
 
       window.addEventListener('storage', (e) => {
-        if (e.key === 'lc_hsg_thcs_v2' && e.newValue && !fbDb) {
+        if (e.key === STORAGE_KEY_MAIN && e.newValue && !fbDb) {
           appState = JSON.parse(e.newValue);
           if (currentSession?.role === 'TEACHER') renderTeacherView();
           if (currentSession?.role === 'STUDENT') renderStudentProblem(activeProblemIdx);
@@ -969,167 +944,105 @@ return String(best);`,
       });
     });
 
-    function saveAppState(newState, pushToRemote = true) {
-      appState = ensureExamBankIntegrity(newState);
-      localStorage.setItem('lc_hsg_thcs_v2', JSON.stringify(appState));
-
-      if (fbRef && pushToRemote) {
-        fbRef.set(appState)
-          .then(() => {
-            showToast('☁️ Đã đồng bộ đề & kho lưu trữ lên đám mây cho học sinh từ xa!', 'SUCCESS');
-          })
-          .catch((err) => {
-            showToast('⚠️ Lỗi ghi dữ liệu lên Firebase: ' + err.message + '. Hãy kiểm tra mục Rules (.read: true, .write: true)!', 'ERROR');
-          });
+    function applyUrlSyncParams() {
+      const params = new URLSearchParams(window.location.search);
+      const fbParam = params.get('fb');
+      const roomParam = params.get('room');
+      if (fbParam && fbParam.startsWith('https://')) {
+        localStorage.setItem('thcs_hsg_fb_url', fbParam);
       }
+      if (roomParam) {
+        localStorage.setItem('thcs_hsg_room_code', roomParam);
+      }
+    }
 
+    function saveAppState(newState) {
+      appState = newState;
+      localStorage.setItem(STORAGE_KEY_MAIN, JSON.stringify(appState));
+      const roomCode = (localStorage.getItem('thcs_hsg_room_code') || 'hsg_thcs_2026').trim();
+      if (fbDb) {
+        fbDb.ref(roomCode).set(appState).catch(err => {
+          console.error('Lỗi ghi Firebase:', err);
+          alert('Cảnh báo: Không thể đẩy đề lên Firebase (Kiểm tra lại Rules .read/.write = true trên Firebase).');
+        });
+      }
       if (currentSession?.role === 'TEACHER') renderTeacherView();
       if (currentSession?.role === 'STUDENT') renderStudentProblem(activeProblemIdx);
     }
 
-    // Hàm thêm đề thi vào Kho Lưu Trữ (tối đa 50 đề, tránh trùng lặp)
-    function pushExamToBank(stateObj, examObj, sourceType) {
-      ensureExamBankIntegrity(stateObj);
-      const clonedExam = JSON.parse(JSON.stringify(examObj));
-      // Nếu trùng examId thì cập nhật lại vị trí lên đầu
-      stateObj.examBank = stateObj.examBank.filter(item => item.exam?.examId !== clonedExam.examId);
-      stateObj.examBank.unshift({
-        bankId: 'BANK-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-        exam: clonedExam,
-        savedAt: new Date().toLocaleTimeString('vi-VN') + ' ' + new Date().toLocaleDateString('vi-VN'),
-        sourceType: sourceType
-      });
-      if (stateObj.examBank.length > 50) {
-        stateObj.examBank = stateObj.examBank.slice(0, 50);
-      }
-    }
-
-    function initFirebaseSync(isFromInviteLink = false) {
-      const fbUrl = (localStorage.getItem('lc_hsg_fb_url') || '').trim();
-      const roomId = (localStorage.getItem('lc_hsg_room_id') || 'phong_hsg_thcs_01').trim().replace(/[^a-zA-Z0-9_-]/g, '_');
+    function initFirebaseSync() {
+      const fbUrl = (localStorage.getItem('thcs_hsg_fb_url') || '').trim();
+      const roomCode = (localStorage.getItem('thcs_hsg_room_code') || 'hsg_thcs_2026').trim();
       const dot = document.getElementById('sync-dot');
       const label = document.getElementById('sync-label');
       const warnBanner = document.getElementById('teacher-sync-warning-banner');
-      const loginHint = document.getElementById('login-remote-hint');
 
       if (fbUrl && fbUrl.startsWith('https://')) {
         try {
-          if (fbRef) fbRef.off();
-          if (!firebase.apps.length) {
-            firebase.initializeApp({ databaseURL: fbUrl });
-          } else if (firebase.app().options.databaseURL !== fbUrl) {
-            firebase.app().delete().then(() => {
-              firebase.initializeApp({ databaseURL: fbUrl });
-              initFirebaseSync(isFromInviteLink);
-            });
-            return;
-          }
-
+          if (!firebase.apps.length) firebase.initializeApp({ databaseURL: fbUrl });
           fbDb = firebase.database();
-          fbRef = fbDb.ref(`hsg_thcs_rooms/${roomId}`);
-
-          fbRef.on('value', (snap) => {
+          fbDb.ref(roomCode).on('value', (snap) => {
             const val = snap.val();
-            if (val && val.exam && Array.isArray(val.exam.problems)) {
-              const oldExamId = appState.exam?.examId;
-              appState = ensureExamBankIntegrity(val);
-              localStorage.setItem('lc_hsg_thcs_v2', JSON.stringify(appState));
+            if (val && val.exam) {
+              if (!Array.isArray(val.examBank)) val.examBank = appState.examBank || [];
+              if (!Array.isArray(val.submissions)) val.submissions = [];
+              appState = val;
+              localStorage.setItem(STORAGE_KEY_MAIN, JSON.stringify(appState));
               if (currentSession?.role === 'TEACHER') renderTeacherView();
-              if (currentSession?.role === 'STUDENT') {
-                renderStudentProblem(activeProblemIdx);
-                if (oldExamId !== val.exam.examId) {
-                  showToast('📢 Giáo viên vừa cập nhật ĐỀ THI MỚI: ' + val.exam.title, 'INFO');
-                }
-              }
+              if (currentSession?.role === 'STUDENT') renderStudentProblem(activeProblemIdx);
             } else {
-              // Nếu phòng trên Firebase chưa có đề, tự động đẩy đề hiện tại lên làm gốc
-              fbRef.set(appState).catch(() => {});
+              fbDb.ref(roomCode).set(appState);
             }
-          }, (err) => {
-            dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500';
-            label.innerText = 'Lỗi quyền Firebase Rules';
-            showToast('❌ Không thể đọc/ghi Firebase: ' + err.message + '. Hãy mở Rules (.read: true, .write: true).', 'ERROR');
           });
-
           dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
-          label.innerText = `Online • Phòng: ${roomId}`;
+          label.innerText = `Đồng bộ Online (${roomCode})`;
           if (warnBanner) warnBanner.classList.add('hidden');
-          if (loginHint) loginHint.innerHTML = `✅ Đã kết nối phòng thi trực tuyến <strong>${roomId}</strong>. Đề thi của Giáo viên sẽ tự động tải về ngay khi đăng nhập!`;
-          if (isFromInviteLink) {
-            showToast(`🔗 Đã tự động kết nối Phòng Thi trực tuyến: <strong>${roomId}</strong>`, 'SUCCESS');
-          }
         } catch (err) {
           dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500';
-          label.innerText = 'Lỗi cấu hình Firebase';
+          label.innerText = 'Lỗi URL Firebase';
         }
       } else {
         fbDb = null;
-        fbRef = null;
         dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse';
-        label.innerText = 'Lưu cục bộ (Chưa đồng bộ xa)';
+        label.innerText = 'Lưu cục bộ (Đa Tab)';
         if (warnBanner) warnBanner.classList.remove('hidden');
       }
     }
 
-    function copyInviteRoomLink() {
-      const fbUrl = (localStorage.getItem('lc_hsg_fb_url') || '').trim();
-      const roomId = (localStorage.getItem('lc_hsg_room_id') || 'phong_hsg_thcs_01').trim();
+    function copyShareableRoomLink() {
+      const fbUrl = (localStorage.getItem('thcs_hsg_fb_url') || '').trim();
+      const roomCode = (localStorage.getItem('thcs_hsg_room_code') || 'hsg_thcs_2026').trim();
       if (!fbUrl) {
-        showToast('⚠️ Bạn chưa nhập Firebase Realtime Database URL! Hãy vào "Cấu hình AI & Đồng bộ" để dán URL trước, hoặc dùng nút "Xuất Đề (.json)" gửi trực tiếp cho học sinh.', 'WARNING');
+        alert('Bạn chưa cấu hình Firebase Realtime Database URL!\nHãy bấm "Cấu hình AI & Đồng bộ" để dán URL Firebase trước khi tạo Link gửi học sinh từ xa (hoặc dùng nút Xuất File Đề .json).');
         openSettingsModal();
         return;
       }
-
-      const baseUrl = window.location.href.split('?')[0];
-      const shareUrl = `${baseUrl}?fb=${encodeURIComponent(fbUrl)}&room=${encodeURIComponent(roomId)}`;
-
-      const tempInput = document.createElement('input');
-      tempInput.value = shareUrl;
-      document.body.appendChild(tempInput);
-      tempInput.select();
-      document.execCommand('copy');
-      document.body.removeChild(tempInput);
-
-      showToast('✅ Đã sao chép <strong>Link Phòng Thi (kèm cấu hình đồng bộ)</strong>! Học sinh chỉ cần mở link này trên máy khác là thấy ngay đề mới tạo.', 'SUCCESS');
+      const baseUrl = window.location.origin + window.location.pathname;
+      const shareUrl = `${baseUrl}?fb=${encodeURIComponent(fbUrl)}&room=${encodeURIComponent(roomCode)}`;
+      navigator.clipboard?.writeText(shareUrl);
+      prompt('Đã sao chép Link Phòng Thi đồng bộ từ xa! Gửi đường link này cho học sinh:', shareUrl);
     }
 
-    // ==================== XUẤT / NHẬP FILE ĐỀ (.JSON) DỰ PHÒNG ====================
-    function exportExamJson() {
-      const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(appState.exam, null, 2));
-      const dlAnchor = document.createElement('a');
-      dlAnchor.setAttribute('href', dataStr);
-      dlAnchor.setAttribute('download', `${appState.exam.examId || 'De_HSG_THCS'}.json`);
-      document.body.appendChild(dlAnchor);
-      dlAnchor.click();
-      dlAnchor.remove();
-      showToast('📥 Đã tải xuống file đề thi (.json). Bạn có thể gửi file này qua Zalo/Class để học sinh mở lên làm ngay!', 'SUCCESS');
-    }
-
-    function importExamJson(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          const parsed = JSON.parse(e.target.result);
-          if (!parsed.problems || parsed.problems.length !== 5) {
-            throw new Error('File đề không hợp lệ (Cần đủ 5 câu hỏi).');
+    function syncExamNowForStudent() {
+      const fbUrl = (localStorage.getItem('thcs_hsg_fb_url') || '').trim();
+      const roomCode = (localStorage.getItem('thcs_hsg_room_code') || 'hsg_thcs_2026').trim();
+      if (fbDb) {
+        fbDb.ref(roomCode).once('value').then((snap) => {
+          const val = snap.val();
+          if (val && val.exam) {
+            appState = val;
+            renderStudentProblem(activeProblemIdx);
+            alert('Đã cập nhật đề thi mới nhất từ Giáo viên: ' + appState.exam.title);
           }
-          if (!parsed.examId) parsed.examId = 'JSON-' + Date.now().toString().slice(-5);
-          const next = JSON.parse(JSON.stringify(appState));
-          next.exam = parsed;
-          pushExamToBank(next, parsed, 'Nhập từ file JSON');
-          saveAppState(next, true);
-          studentScores = [0, 0, 0, 0, 0];
-          localStorage.setItem('lc_hsg_student_scores_v2', JSON.stringify(studentScores));
-          if (currentSession?.role === 'STUDENT') renderStudentProblem(0);
-          showToast('✅ Đã nạp & lưu vào Kho đề thi: <strong>' + parsed.title + '</strong>', 'SUCCESS');
-        } catch (err) {
-          showToast('❌ Lỗi đọc file đề: ' + err.message, 'ERROR');
+        });
+      } else if (!fbUrl) {
+        const localSaved = JSON.parse(localStorage.getItem(STORAGE_KEY_MAIN) || 'null');
+        if (localSaved && localSaved.exam) {
+          appState = localSaved;
+          renderStudentProblem(activeProblemIdx);
+          alert('Đã tải lại đề từ bộ nhớ trình duyệt (Nếu bạn dùng khác máy với Giáo viên, hãy mở bằng Link Phòng Thi của Giáo viên).');
         }
-      };
-      reader.readAsText(file);
-      event.target.value = '';
+      }
     }
 
     // ==================== ĐĂNG NHẬP & PHÂN QUYỀN ====================
@@ -1140,7 +1053,7 @@ return String(best);`,
     }
 
     function quickEnter(role, displayName) {
-      enterSystem({ role, name: displayName, className: role === 'STUDENT' ? 'THCS' : 'Giáo viên' });
+      enterSystem({ role, name: displayName, className: role === 'STUDENT' ? 'THCS Demo' : 'Giáo viên' });
     }
 
     function submitFormalLogin() {
@@ -1148,7 +1061,7 @@ return String(best);`,
       if (role === 'TEACHER') {
         const pin = document.getElementById('login-teacher-pin').value.trim();
         if (pin !== 'gv2026') {
-          showToast('❌ Sai mã PIN Giáo viên! (Mã mặc định là: gv2026)', 'ERROR');
+          alert('Sai mã PIN Giáo viên! (Mặc định: gv2026)');
           return;
         }
         enterSystem({ role: 'TEACHER', name: 'Giáo viên Bộ môn', className: '' });
@@ -1156,7 +1069,7 @@ return String(best);`,
         const name = document.getElementById('login-student-name').value.trim();
         const cls = document.getElementById('login-student-class').value.trim();
         if (!name) {
-          showToast('⚠️ Vui lòng nhập Họ và tên học sinh trước khi vào phòng thi!', 'WARNING');
+          alert('Vui lòng nhập Họ và tên học sinh!');
           return;
         }
         enterSystem({ role: 'STUDENT', name: `${name}${cls ? ' - ' + cls : ''}`, className: cls });
@@ -1180,7 +1093,6 @@ return String(best);`,
         startStudentTimer();
         renderStudentProblem(0);
       }
-      if (window.lucide) lucide.createIcons();
     }
 
     function logoutSystem() {
@@ -1192,47 +1104,49 @@ return String(best);`,
       document.getElementById('login-view').classList.remove('hidden');
     }
 
-    // ==================== GIAO DIỆN GIÁO VIÊN ====================
+    // ==================== GIAO DIỆN GIÁO VIÊN & KHO LƯU TRỮ ĐỀ THI ====================
     function switchTeacherTab(tab) {
       document.getElementById('teacher-tab-questions').classList.toggle('hidden', tab !== 'QUESTIONS');
-      document.getElementById('teacher-tab-exambank').classList.toggle('hidden', tab !== 'EXAM_BANK');
+      document.getElementById('teacher-tab-bank').classList.toggle('hidden', tab !== 'BANK');
       document.getElementById('teacher-tab-submissions').classList.toggle('hidden', tab !== 'SUBMISSIONS');
 
-      const activeCls = 'px-4 py-2 rounded-xl bg-blue-600 text-white font-bold text-xs flex items-center gap-1.5';
-      const inactiveCls = 'px-4 py-2 rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700 font-bold text-xs flex items-center gap-1.5';
+      const activeClass = 'px-4 py-2 rounded-xl bg-blue-600 text-white font-bold text-xs flex items-center gap-1.5';
+      const inactiveClass = 'px-4 py-2 rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700 font-bold text-xs flex items-center gap-1.5';
 
-      document.getElementById('tab-btn-questions').className = tab === 'QUESTIONS' ? activeCls : inactiveCls;
-      document.getElementById('tab-btn-exambank').className = tab === 'EXAM_BANK' ? activeCls : inactiveCls;
-      document.getElementById('tab-btn-submissions').className = tab === 'SUBMISSIONS' ? activeCls : inactiveCls;
-      if (window.lucide) lucide.createIcons();
+      document.getElementById('tab-btn-questions').className = tab === 'QUESTIONS' ? activeClass : inactiveClass;
+      document.getElementById('tab-btn-bank').className = tab === 'BANK' ? activeClass : inactiveClass;
+      document.getElementById('tab-btn-submissions').className = tab === 'SUBMISSIONS' ? activeClass : inactiveClass;
     }
 
     function renderTeacherView() {
       document.getElementById('teacher-current-exam-title').innerText = appState.exam.title;
-      document.getElementById('teacher-exam-mode-badge').innerText = appState.exam.modeLabel || 'Đề chuẩn ma trận THCS (20 điểm)';
+      document.getElementById('teacher-exam-mode-badge').innerText = appState.exam.modeLabel || 'Chuẩn Ma Trận THCS (5 Câu - 20đ)';
       const subs = appState.submissions || [];
       const bank = appState.examBank || [];
       document.getElementById('submission-count-badge').innerText = subs.length;
-      document.getElementById('exambank-count-badge').innerText = bank.length;
+      document.getElementById('bank-count-badge').innerText = bank.length;
 
+      // 1. Render 5 câu hỏi hiện tại
       const qContainer = document.getElementById('teacher-questions-container');
       qContainer.innerHTML = '';
       appState.exam.problems.forEach((p, idx) => {
+        const testCount = p.tests?.length || 0;
+        const pointPerTest = testCount > 0 ? (4.0 / testCount).toFixed(2) : '0.20';
         qContainer.innerHTML += `
           <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
               <div class="flex flex-wrap items-center gap-2">
-                <span class="px-2.5 py-1 rounded-lg bg-blue-600 text-white font-black text-xs">CÂU ${p.id} (4,0 đ)</span>
+                <span class="px-2.5 py-1 rounded-lg bg-blue-600 text-white font-black text-xs">CÂU ${p.id} (4,0đ)</span>
                 <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-amber-300 font-bold text-xs">${p.topic}</span>
-                ${p.bloomLevel ? `<span class="px-2 py-0.5 rounded bg-purple-950 border border-purple-700 text-purple-300 text-[11px] font-semibold">${p.bloomLevel}</span>` : ''}
+                <span class="px-2 py-1 rounded-lg bg-purple-950 border border-purple-500/40 text-purple-300 font-semibold text-[11px]">${p.cognitiveLevel || 'Chuẩn THCS'}</span>
                 <h3 class="font-extrabold text-sm md:text-base text-white">${p.title}</h3>
               </div>
               <div class="flex items-center gap-2">
-                <button onclick="regenerateSingleQuestionWithGemini(${idx})" id="btn-regen-q-${idx}" class="px-3 py-1.5 rounded-lg bg-indigo-600/30 hover:bg-indigo-600 border border-indigo-500/50 text-indigo-200 hover:text-white text-xs font-bold flex items-center gap-1 transition">
-                  <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Đổi mới câu này
+                <button onclick="regenerateSingleProblem(${idx})" id="btn-regen-q-${idx}" class="px-3 py-1 rounded-lg bg-indigo-900/70 hover:bg-indigo-700 border border-indigo-500/50 text-indigo-200 text-xs font-bold flex items-center gap-1 transition">
+                  <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Đổi mới câu này (20 Test)
                 </button>
                 <span class="px-2.5 py-1 rounded bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-bold">
-                  ${p.tests?.length || 0} Test
+                  ${testCount} Test (${pointPerTest}đ/test)
                 </span>
               </div>
             </div>
@@ -1242,21 +1156,66 @@ return String(best);`,
               <div><strong class="text-emerald-400">Output (stdout):</strong> ${p.outputDesc}</div>
             </div>
             <details class="text-xs">
-              <summary class="cursor-pointer font-bold text-indigo-300 hover:text-indigo-200">Xem bộ 10 Test Case chấm tự động (Mỗi test 0,40 điểm)</summary>
-              <div class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2 bg-slate-950 p-3 rounded-xl border border-slate-800 max-h-48 overflow-y-auto mono text-[11px]">
-                ${(p.tests || []).map((t, ti) => `
-                  <div class="p-2 rounded bg-slate-900 border border-slate-800">
-                    <span class="text-slate-400">Test #${ti + 1}:</span> In: <code class="text-blue-300">${String(t.input).replace(/\n/g, ' | ')}</code> → Out: <code class="text-emerald-400 font-bold">${t.output}</code>
-                  </div>
-                `).join('')}
+              <summary class="cursor-pointer font-bold text-indigo-300 hover:text-indigo-200">Xem bộ ${testCount} Test Case chấm tự động (Ngẫu nhiên + Test lớn + Biên)</summary>
+              <div class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2 bg-slate-950 p-3 rounded-xl border border-slate-800 max-h-56 overflow-y-auto mono text-[11px]">
+                ${(p.tests || []).map((t, ti) => {
+                  const inStr = String(t.input).replace(/\n/g, ' | ');
+                  const outStr = String(t.output);
+                  return `
+                  <div class="p-2 rounded bg-slate-900 border border-slate-800 break-all">
+                    <span class="text-slate-400 font-bold">Test #${ti + 1}:</span> In: <code class="text-blue-300">${inStr.length > 90 ? inStr.slice(0, 90) + '...' : inStr}</code> → Out: <code class="text-emerald-400 font-bold">${outStr.length > 60 ? outStr.slice(0, 60) + '...' : outStr}</code>
+                  </div>`;
+                }).join('')}
               </div>
             </details>
           </div>
         `;
       });
 
-      renderExamBankList();
+      // 2. Render Kho Lưu Trữ Đề Thi (Exam Bank)
+      const bankContainer = document.getElementById('exam-bank-list');
+      bankContainer.innerHTML = '';
+      if (bank.length === 0) {
+        bankContainer.innerHTML = `<div class="col-span-2 text-center py-8 text-xs text-slate-500">Kho lưu trữ chưa có đề nào.</div>`;
+      } else {
+        bank.slice().reverse().forEach((item, revIdx) => {
+          const origIdx = bank.length - 1 - revIdx;
+          const isCurrentActive = item.exam.examId === appState.exam.examId && item.exam.title === appState.exam.title;
+          const probSummary = (item.exam.problems || []).map(p => `C${p.id}: ${p.title.replace(/^Câu \d+\.\s*\([^)]+\)\s*/i, '')}`).join(' • ');
+          bankContainer.innerHTML += `
+            <div class="p-4 rounded-2xl border ${isCurrentActive ? 'bg-indigo-950/30 border-indigo-500/60' : 'bg-slate-950 border-slate-800'} flex flex-col justify-between gap-3">
+              <div class="space-y-1.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="px-2 py-0.5 rounded text-[10px] font-black uppercase ${isCurrentActive ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-amber-300'}">
+                    ${isCurrentActive ? '● ĐANG PHÁT HÀNH' : 'Đã lưu trữ'}
+                  </span>
+                  <span class="text-[11px] text-slate-400 mono">${item.savedAt}</span>
+                </div>
+                <h4 class="font-extrabold text-sm text-white leading-snug">${item.exam.title}</h4>
+                <p class="text-[11px] text-indigo-300 font-semibold">${item.exam.modeLabel || 'Chuẩn 5 Câu'} • ${item.sourceNote}</p>
+                <p class="text-[11px] text-slate-400 line-clamp-2 pt-1">${probSummary}</p>
+              </div>
 
+              <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-800/80">
+                <button onclick="previewBankExam(${origIdx})" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold flex items-center gap-1">
+                  <i data-lucide="eye" class="w-3.5 h-3.5 text-blue-400"></i> Xem trước
+                </button>
+                <button onclick="restoreBankExam(${origIdx})" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black flex items-center gap-1">
+                  <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Khôi Phục & Phát Hành
+                </button>
+                <button onclick="downloadBankExamJson(${origIdx})" title="Tải file JSON đề này" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-bold">
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                </button>
+                <button onclick="deleteBankExam(${origIdx})" title="Xóa khỏi kho" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-900/60 text-rose-400 text-xs font-bold ml-auto">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+          `;
+        });
+      }
+
+      // 3. Render bảng bài nộp
       const tbody = document.getElementById('submissions-table-body');
       tbody.innerHTML = '';
       if (subs.length === 0) {
@@ -1286,164 +1245,104 @@ return String(best);`,
       if (window.lucide) lucide.createIcons();
     }
 
-    // ==================== QUẢN LÝ KHO LƯU TRỮ & KHÔI PHỤC ĐỀ THI ====================
-    function renderExamBankList() {
-      const container = document.getElementById('teacher-exambank-list');
-      if (!container) return;
-      const bank = appState.examBank || [];
-      const currentId = appState.exam?.examId;
+    function saveCurrentExamToBankManual() {
+      const next = JSON.parse(JSON.stringify(appState));
+      if (!Array.isArray(next.examBank)) next.examBank = [];
+      next.examBank.push(createBankEntry(next.exam, 'Giáo viên lưu thủ công'));
+      saveAppState(next);
+      alert('✅ Đã lưu bản sao đề thi hiện tại vào Kho Lưu Trữ!');
+    }
 
-      if (bank.length === 0) {
-        container.innerHTML = `<p class="text-xs text-slate-400 col-span-2 text-center py-6">Kho đề trống.</p>`;
-        return;
-      }
-
-      container.innerHTML = bank.map((item, idx) => {
-        const ex = item.exam;
-        const isCurrent = ex.examId === currentId;
-        const isProtected = ex.examId === OFFICIAL_THCS_SAMPLE_EXAM.examId;
-        const badgeColor = item.sourceType.includes('Gemini')
-          ? 'bg-purple-500/20 border-purple-400/40 text-purple-300'
-          : (item.sourceType === 'Đề mẫu chuẩn' ? 'bg-blue-500/20 border-blue-400/40 text-blue-300' : 'bg-amber-500/20 border-amber-400/40 text-amber-300');
-
-        return `
-          <div class="p-4 rounded-2xl border ${isCurrent ? 'bg-emerald-950/25 border-emerald-500/70 ring-1 ring-emerald-500/40' : 'bg-slate-950/80 border-slate-800 hover:border-slate-700'} flex flex-col justify-between gap-3 transition">
-            <div class="space-y-2">
-              <div class="flex flex-wrap items-center justify-between gap-1.5">
-                <div class="flex flex-wrap items-center gap-1.5">
-                  ${isCurrent
-                    ? `<span class="px-2.5 py-0.5 rounded-full bg-emerald-500 text-slate-950 text-[10px] font-black uppercase flex items-center gap-1">● ĐANG PHÁT HÀNH</span>`
-                    : `<span class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 text-[10px] font-bold">Đã lưu trữ</span>`
-                  }
-                  <span class="px-2 py-0.5 rounded border text-[10px] font-bold ${badgeColor}">${item.sourceType}</span>
-                </div>
-                <span class="mono text-[10px] text-slate-400">Mã: ${ex.examId || 'N/A'}</span>
-              </div>
-
-              <h4 class="font-extrabold text-sm text-white leading-snug">${ex.title}</h4>
-              <p class="text-[11px] text-slate-400 flex items-center gap-1">
-                <i data-lucide="clock" class="w-3 h-3"></i> Lưu lúc: ${item.savedAt}
-              </p>
-
-              <div class="bg-slate-900/90 border border-slate-800/90 rounded-xl p-2.5 space-y-1 text-[11px] text-slate-300">
-                ${(ex.problems || []).map(p => `
-                  <div class="truncate">
-                    <span class="text-amber-400 font-bold">Câu ${p.id}:</span> ${p.title.replace(/^Câu \d+\.\s*\(4,0 điểm\)\s*/i, '')}
-                    <span class="text-slate-500">(${p.topic})</span>
-                  </div>
-                `).join('')}
-              </div>
+    function previewBankExam(idx) {
+      const item = appState.examBank[idx];
+      if (!item) return;
+      document.getElementById('bank-preview-meta').innerText = `Lưu lúc: ${item.savedAt} • Nguồn: ${item.sourceNote}`;
+      document.getElementById('bank-preview-title').innerText = item.exam.title;
+      const body = document.getElementById('bank-preview-body');
+      body.innerHTML = '';
+      (item.exam.problems || []).forEach(p => {
+        body.innerHTML += `
+          <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <strong class="text-amber-300 text-sm">${p.title}</strong>
+              <span class="px-2 py-0.5 rounded bg-slate-800 text-indigo-300 text-[11px] font-bold">${p.topic} (${p.tests?.length || 0} test)</span>
             </div>
-
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
-              <div class="flex items-center gap-1.5">
-                <button onclick="previewExamFromBank(${idx})" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-bold flex items-center gap-1 transition">
-                  <i data-lucide="eye" class="w-3.5 h-3.5 text-blue-400"></i> Xem trước
-                </button>
-                <button onclick="downloadBankExamJson(${idx})" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 text-[11px] font-bold flex items-center gap-1 transition" title="Tải file JSON đề này">
-                  <i data-lucide="download" class="w-3.5 h-3.5"></i> JSON
-                </button>
-                ${(!isCurrent && !isProtected) ? `
-                  <button onclick="deleteExamFromBank(${idx})" class="px-2 py-1.5 rounded-lg bg-rose-950/60 hover:bg-rose-900 text-rose-300 text-[11px] font-bold transition" title="Xóa đề này khỏi kho">
-                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                  </button>
-                ` : ''}
-              </div>
-
-              ${isCurrent
-                ? `<span class="text-[11px] font-bold text-emerald-400">✓ Học sinh đang làm đề này</span>`
-                : `<button onclick="restoreExamFromBank(${idx})" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-black flex items-center gap-1 shadow transition">
-                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Khôi Phục & Phát Hành
-                  </button>`
-              }
+            <div class="text-slate-300 leading-relaxed">${p.statement}</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 text-[11px] text-slate-400">
+              <div><strong class="text-amber-400">Input:</strong> ${p.inputDesc}</div>
+              <div><strong class="text-emerald-400">Output:</strong> ${p.outputDesc}</div>
             </div>
           </div>
         `;
-      }).join('');
-    }
-
-    function saveCurrentExamSnapshotToBank() {
-      const next = JSON.parse(JSON.stringify(appState));
-      const snapExam = JSON.parse(JSON.stringify(next.exam));
-      snapExam.examId = 'SNAP-' + Date.now().toString().slice(-5);
-      pushExamToBank(next, snapExam, 'Bản sao lưu thủ công');
-      saveAppState(next, true);
-      showToast('💾 Đã lưu bản sao đề hiện tại vào Kho Lưu Trữ!', 'SUCCESS');
-    }
-
-    function restoreExamFromBank(bankIdx) {
-      const item = appState.examBank?.[bankIdx];
-      if (!item) return;
-
-      showConfirmDialog(
-        'Khôi phục & Phát hành đề thi',
-        `Bạn muốn đặt đề "${item.exam.title}" làm đề thi hiện tại cho học sinh làm bài?`,
-        () => {
-          const next = JSON.parse(JSON.stringify(appState));
-          next.exam = JSON.parse(JSON.stringify(item.exam));
-          saveAppState(next, true);
-          document.getElementById('exambank-preview-modal').classList.add('hidden');
-          switchTeacherTab('QUESTIONS');
-          showToast(`🚀 Đã khôi phục & phát hành đề: <strong>${item.exam.title}</strong>!`, 'SUCCESS');
-        }
-      );
-    }
-
-    function previewExamFromBank(bankIdx) {
-      const item = appState.examBank?.[bankIdx];
-      if (!item) return;
-      const ex = item.exam;
-      document.getElementById('preview-bank-title').innerText = `${ex.title} (${item.sourceType} • ${item.savedAt})`;
-      const body = document.getElementById('preview-bank-body');
-      body.innerHTML = (ex.problems || []).map(p => `
-        <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
-          <div class="flex items-center justify-between">
-            <strong class="text-amber-300 text-sm">${p.title}</strong>
-            <span class="px-2 py-0.5 rounded bg-slate-800 text-blue-300 text-[11px] font-bold">${p.topic}</span>
-          </div>
-          <div class="text-slate-300 leading-relaxed">${p.statement}</div>
-          <div class="text-[11px] text-slate-400 pt-1 border-t border-slate-900">
-            <strong>Input:</strong> ${p.inputDesc} | <strong>Output:</strong> ${p.outputDesc}
-          </div>
-        </div>
-      `).join('');
-
-      const actBtn = document.getElementById('preview-bank-activate-btn');
-      actBtn.onclick = () => restoreExamFromBank(bankIdx);
-      document.getElementById('exambank-preview-modal').classList.remove('hidden');
+      });
+      const restoreBtn = document.getElementById('bank-preview-restore-btn');
+      restoreBtn.onclick = () => {
+        document.getElementById('bank-preview-modal').classList.add('hidden');
+        restoreBankExam(idx);
+      };
+      document.getElementById('bank-preview-modal').classList.remove('hidden');
       if (window.lucide) lucide.createIcons();
     }
 
-    function downloadBankExamJson(bankIdx) {
-      const item = appState.examBank?.[bankIdx];
+    function restoreBankExam(idx) {
+      const item = appState.examBank[idx];
       if (!item) return;
-      const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(item.exam, null, 2));
-      const dlAnchor = document.createElement('a');
-      dlAnchor.setAttribute('href', dataStr);
-      dlAnchor.setAttribute('download', `${item.exam.examId || 'De_HSG_THCS'}.json`);
-      document.body.appendChild(dlAnchor);
-      dlAnchor.click();
-      dlAnchor.remove();
-      showToast(`📥 Đã tải xuống file JSON: ${item.exam.title}`, 'SUCCESS');
+      if (!confirm(`Khôi phục đề "${item.exam.title}" làm đề thi đang phát hành cho học sinh?`)) return;
+      const next = JSON.parse(JSON.stringify(appState));
+      next.exam = JSON.parse(JSON.stringify(item.exam));
+      saveAppState(next);
+      switchTeacherTab('QUESTIONS');
+      alert(`🎉 Đã khôi phục và phát hành đề: "${item.exam.title}"!`);
     }
 
-    function deleteExamFromBank(bankIdx) {
-      const item = appState.examBank?.[bankIdx];
+    function downloadBankExamJson(idx) {
+      const item = appState.examBank[idx];
       if (!item) return;
-      if (item.exam.examId === appState.exam?.examId) {
-        showToast('⚠️ Không thể xóa đề đang phát hành cho học sinh!', 'WARNING');
-        return;
-      }
-      showConfirmDialog(
-        'Xóa đề khỏi Kho Lưu Trữ',
-        `Bạn có chắc chắn muốn xóa vĩnh viễn đề "${item.exam.title}" khỏi kho lưu trữ?`,
-        () => {
+      const blob = new Blob([JSON.stringify(item.exam, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${item.exam.examId || 'de_thcs'}.json`;
+      a.click();
+    }
+
+    function deleteBankExam(idx) {
+      if (!confirm('Xóa đề này khỏi Kho Lưu Trữ?')) return;
+      const next = JSON.parse(JSON.stringify(appState));
+      next.examBank.splice(idx, 1);
+      saveAppState(next);
+    }
+
+    function exportCurrentExamJson() {
+      const blob = new Blob([JSON.stringify(appState.exam, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${appState.exam.examId || 'de_hsg_thcs'}.json`;
+      a.click();
+    }
+
+    function importExamJson(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed.problems || parsed.problems.length !== 5) {
+            alert('File JSON không đúng định dạng đề thi 5 câu!');
+            return;
+          }
           const next = JSON.parse(JSON.stringify(appState));
-          next.examBank.splice(bankIdx, 1);
-          saveAppState(next, true);
-          showToast('🗑️ Đã xóa đề khỏi Kho Lưu Trữ.', 'INFO');
+          if (!Array.isArray(next.examBank)) next.examBank = [];
+          next.examBank.push(createBankEntry(parsed, 'Nhập từ file JSON'));
+          next.exam = parsed;
+          saveAppState(next);
+          alert('Đã nạp thành công đề thi từ file JSON và lưu vào Kho Đề: ' + parsed.title);
+        } catch (err) {
+          alert('Lỗi đọc file JSON: ' + err.message);
         }
-      );
+      };
+      reader.readAsText(file);
+      event.target.value = '';
     }
 
     function viewSubmissionDetail(idx) {
@@ -1469,49 +1368,53 @@ return String(best);`,
     }
 
     function clearAllSubmissions() {
-      showConfirmDialog('Xóa lịch sử bài nộp', 'Bạn có chắc chắn muốn xóa toàn bộ danh sách bài nộp của học sinh?', () => {
-        const next = JSON.parse(JSON.stringify(appState));
-        next.submissions = [];
-        saveAppState(next, true);
-        showToast('🗑️ Đã xóa sạch lịch sử bài nộp.', 'INFO');
-      });
+      if (!confirm('Xóa toàn bộ lịch sử bài nộp của học sinh?')) return;
+      const next = JSON.parse(JSON.stringify(appState));
+      next.submissions = [];
+      saveAppState(next);
     }
 
     function loadOfficialSampleExam() {
       const next = JSON.parse(JSON.stringify(appState));
-      next.exam = OFFICIAL_THCS_SAMPLE_EXAM;
-      saveAppState(next, true);
-      showToast('✅ Đã nạp Đề mẫu chuẩn 5 câu HSG Tin học THCS (Thang 20 điểm)!', 'SUCCESS');
+      next.exam = OFFICIAL_THCS_EXAM;
+      saveAppState(next);
+      alert('Đã nạp Đề mẫu chuẩn 5 câu (20 điểm - 20 test/câu) theo Cấu trúc đề THCS!');
     }
 
-    // ==================== GEMINI AI: 2 OPTION SINH ĐỀ + ĐỔI MỚI TỪNG CÂU ====================
-    function selectGeminiOption(opt) {
-      selectedGeminiOption = opt;
-      const btnTopic = document.getElementById('btn-opt-topic');
-      const btnMatrix = document.getElementById('btn-opt-matrix');
-      const panelTopic = document.getElementById('panel-option-topic');
-      const panelMatrix = document.getElementById('panel-option-matrix');
+    // ==================== GEMINI AI SINH ĐỀ (20 TEST NGẪU NHIÊN + BIÊN + LỚN) ====================
+    function selectGenerationOption(opt) {
+      selectedGenOption = opt;
+      const btn1 = document.getElementById('btn-opt-1');
+      const btn2 = document.getElementById('btn-opt-2');
+      const panel1 = document.getElementById('panel-option-1');
+      const panel2 = document.getElementById('panel-option-2');
 
-      if (opt === 'OPTION_TOPIC') {
-        btnTopic.className = 'p-4 rounded-2xl border-2 border-indigo-500 bg-indigo-950/60 text-left space-y-1.5 transition';
-        btnMatrix.className = 'p-4 rounded-2xl border-2 border-slate-700 bg-slate-950/60 hover:border-slate-500 text-left space-y-1.5 transition';
-        panelTopic.classList.remove('hidden');
-        panelMatrix.classList.add('hidden');
+      if (opt === 'OPTION_1_BY_TOPIC') {
+        btn1.className = 'p-4 rounded-2xl border-2 border-indigo-500 bg-indigo-950/50 text-left space-y-1 transition';
+        btn2.className = 'p-4 rounded-2xl border-2 border-slate-700 bg-slate-950/60 hover:border-slate-500 text-left space-y-1 transition';
+        panel1.classList.remove('hidden');
+        panel2.classList.add('hidden');
       } else {
-        btnMatrix.className = 'p-4 rounded-2xl border-2 border-amber-500 bg-amber-950/40 text-left space-y-1.5 transition';
-        btnTopic.className = 'p-4 rounded-2xl border-2 border-slate-700 bg-slate-950/60 hover:border-slate-500 text-left space-y-1.5 transition';
-        panelMatrix.classList.remove('hidden');
-        panelTopic.classList.add('hidden');
+        btn2.className = 'p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-950/40 text-left space-y-1 transition';
+        btn1.className = 'p-4 rounded-2xl border-2 border-slate-700 bg-slate-950/60 hover:border-slate-500 text-left space-y-1 transition';
+        panel2.classList.remove('hidden');
+        panel1.classList.add('hidden');
       }
     }
 
+    function toggleOpt1CustomSlots() {
+      const submode = document.getElementById('opt1-submode').value;
+      document.getElementById('opt1-single-topic-box').classList.toggle('hidden', submode !== 'SINGLE_TOPIC');
+      document.getElementById('opt1-custom-slots-box').classList.toggle('hidden', submode !== 'CUSTOM_5_SLOTS');
+    }
+
     function openGeminiGeneratorModal() {
-      const key = (localStorage.getItem('lc_gemini_api_key') || '').trim();
+      const key = (localStorage.getItem('thcs_gemini_api_key') || '').trim();
       const statusText = document.getElementById('gemini-key-status-text');
       if (key) {
-        statusText.innerText = '✅ Đã kết nối Gemini API Key. Sẵn sàng sinh đề 5 câu (20 điểm) & 50 test case!';
+        statusText.innerText = '✅ Đã kết nối Gemini API Key. Sẵn sàng gọi AI sinh đề & 100 test case (20 test/câu)!';
       } else {
-        statusText.innerText = '⚠️ Chưa nhập Gemini API Key. Vui lòng bấm "Cài API Key" để nhập trước khi sinh đề.';
+        statusText.innerText = '⚠️ Chưa nhập Gemini API Key. Vui lòng bấm "Nhập API Key" trước khi sinh đề.';
       }
       document.getElementById('gemini-modal').classList.remove('hidden');
     }
@@ -1536,14 +1439,10 @@ return String(best);`,
         const priority = [
           'gemini-2.5-flash',
           'gemini-2.5-flash-lite',
-          'gemini-3-flash-preview',
-          'gemini-3.1-flash-lite-preview',
           'gemini-2.0-flash',
           'gemini-2.0-flash-lite',
           'gemini-2.5-pro',
-          'gemini-3.1-pro-preview',
-          'gemini-flash-latest',
-          'gemini-pro-latest'
+          'gemini-flash-latest'
         ];
         textModels.sort((a, b) => {
           const ia = priority.indexOf(a);
@@ -1567,10 +1466,10 @@ return String(best);`,
         statusDiv.innerHTML = '<span class="text-rose-400">⚠️ Vui lòng dán API Key vào ô số 1 trước khi bấm Dò Model!</span>';
         return;
       }
-      statusDiv.innerHTML = '<span class="text-amber-300">⏳ Đang kết nối Google AI Studio để dò danh sách Model khả dụng...</span>';
+      statusDiv.innerHTML = '<span class="text-amber-300">⏳ Đang kiểm tra danh sách Model khả dụng...</span>';
       const available = await fetchSupportedModelsForKey(apiKey);
       if (available.length === 0) {
-        statusDiv.innerHTML = '<span class="text-rose-400">❌ Không lấy được danh sách model (Kiểm tra lại API Key hoặc kết nối mạng).</span>';
+        statusDiv.innerHTML = '<span class="text-rose-400">❌ Không lấy được danh sách model (Kiểm tra lại API Key).</span>';
         return;
       }
       selectEl.innerHTML = `<option value="AUTO">✨ TỰ ĐỘNG XOAY VÒNG (${available.length} model khả dụng)</option>` +
@@ -1579,7 +1478,7 @@ return String(best);`,
     }
 
     async function callGeminiWithSmartFallback(apiKey, promptText, temperature = 0.7, onStatusUpdate = null) {
-      const preferred = (localStorage.getItem('lc_gemini_model') || 'AUTO').trim();
+      const preferred = (localStorage.getItem('thcs_gemini_model') || 'AUTO').trim();
       let candidateModels = await fetchSupportedModelsForKey(apiKey);
       if (candidateModels.length === 0) {
         candidateModels = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash', 'gemini-2.5-pro', 'gemini-flash-latest'];
@@ -1592,7 +1491,7 @@ return String(best);`,
       for (let i = 0; i < candidateModels.length; i++) {
         const modelName = candidateModels[i];
         if (onStatusUpdate) {
-          onStatusUpdate(`Đang gọi mô hình <strong>${modelName}</strong> (${i + 1}/${candidateModels.length})...`);
+          onStatusUpdate(`Đang kết nối mô hình <strong>${modelName}</strong> (${i + 1}/${candidateModels.length})...`);
         }
         try {
           const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
@@ -1616,103 +1515,159 @@ return String(best);`,
           lastError = `[${modelName}]: ${err.message}`;
         }
       }
-      throw new Error('Tất cả mô hình đều bận hoặc quá tải. Chi tiết cuối: ' + lastError);
+      throw new Error('Không gọi được mô hình AI. Chi tiết: ' + lastError);
     }
 
-    function verifyProblemTestsWithReference(p) {
-      if (p.referenceJs && Array.isArray(p.tests)) {
+    // Hàm bổ sung test tự động nếu AI trả về thiếu dưới 20 test bằng cách chạy testGeneratorJs hoặc biến thể từ referenceJs
+    function ensureTwentyVerifiedTests(prob) {
+      if (!prob.referenceJs) return;
+      let refFn = null;
+      try {
+        refFn = new Function('input', prob.referenceJs);
+      } catch (e) {
+        console.warn('Lỗi cú pháp referenceJs của bài:', prob.title, e);
+        return;
+      }
+
+      if (!Array.isArray(prob.tests)) prob.tests = [];
+
+      // Nếu AI có trả về hàm sinh test ngẫu nhiên/biên testGeneratorJs, gọi để bổ sung đủ 20 test
+      if (prob.testGeneratorJs && prob.tests.length < 20) {
         try {
-          const refFn = new Function('input', p.referenceJs);
-          p.tests.forEach((t) => {
-            const verifiedOut = String(refFn(t.input)).trim();
-            if (verifiedOut !== '') t.output = verifiedOut;
-          });
+          const genFn = new Function(prob.testGeneratorJs);
+          const extraInputs = genFn();
+          if (Array.isArray(extraInputs)) {
+            for (const inp of extraInputs) {
+              if (prob.tests.length >= 20) break;
+              const inStr = String(inp).trim();
+              if (inStr && !prob.tests.some(t => String(t.input).trim() === inStr)) {
+                prob.tests.push({ input: inStr, output: '' });
+              }
+            }
+          }
         } catch (e) {
-          console.warn('ReferenceJS verify skip:', e);
+          console.warn('testGeneratorJs skip:', e);
+        }
+      }
+
+      // Chạy lại referenceJs trên toàn bộ test để đảm bảo output chuẩn xác 100%
+      const validTests = [];
+      for (const t of prob.tests) {
+        try {
+          const verifiedOut = String(refFn(t.input)).trim();
+          if (verifiedOut !== '') {
+            validTests.push({ input: String(t.input).trim(), output: verifiedOut });
+          }
+        } catch (e) {}
+      }
+      prob.tests = validTests.slice(0, 20);
+    }
+
+    function buildStructureInstructionForOption() {
+      if (selectedGenOption === 'OPTION_2_FULL_MATRIX') {
+        return {
+          modeLabel: 'Option 2: Đề Trọn Gói Chuẩn Ma Trận THCS (5 Câu - 20đ)',
+          instruction: `CHẾ ĐỘ SINH ĐỀ TRỌN GÓI CHUẨN MA TRẬN THCS (Tổng 20 điểm = 5 câu × 4,0 điểm):
+- Câu 1 (4,0 điểm | cognitiveLevel: "Biết: 100%" | topic: "Cấu trúc rẽ nhánh & lặp"): Sử dụng cấu trúc rẽ nhánh và cấu trúc lặp giải quyết bài toán cơ bản.
+- Câu 2 (4,0 điểm | cognitiveLevel: "Hiểu: 70% • Vận dụng: 30%" | topic: "Xâu kí tự"): Chuẩn hóa, nén, giải nén, đếm từ, đếm kí tự, cắt từ, kiểm tra xâu đối xứng, chuyển số sang xâu/xâu sang số, mã hóa hoặc so sánh xâu.
+- Câu 3 (4,0 điểm | cognitiveLevel: "Hiểu: 40% • Vận dụng: 60%" | topic: "Số học"): Kiểm tra tính nguyên tố, chia hết, phép chia có dư, số chính phương, đếm ước, UCLN/BCNN, số bậc thang, tổng các chữ số hoặc tính chất số học tự định nghĩa.
+- Câu 4 (4,0 điểm | cognitiveLevel: "Hiểu: 20% • Vận dụng: 80%" | topic: "Xử lý trên mảng một chiều"): Duyệt mảng, tính tổng, max/min, sắp xếp, tìm kiếm nhị phân, sàng nguyên tố, đếm phần tử đặc biệt, bài toán dãy con.
+- Câu 5 (4,0 điểm | cognitiveLevel: "Hiểu: 20% • Vận dụng: 80%" | topic: "Kỹ thuật giải bài toán mở rộng"): Hai con trỏ, tham lam, cộng dồn, đếm phân phối, quy hoạch động cơ bản (dãy con, chia kẹo, balo đơn giản) hoặc quay lui (tổ hợp, hoán vị).`
+        };
+      } else {
+        const submode = document.getElementById('opt1-submode').value;
+        if (submode === 'SINGLE_TOPIC') {
+          const topicSelectEl = document.getElementById('opt1-topic-select');
+          const topicLabel = topicSelectEl.options[topicSelectEl.selectedIndex].text;
+          return {
+            modeLabel: `Option 1: Luyện Chuyên Đề (${topicLabel.split(':')[0]})`,
+            instruction: `CHẾ ĐỘ SINH 5 CÂU THEO CÙNG MỘT DẠNG BÀI / CHUYÊN ĐỀ (Tổng 20 điểm = 5 câu × 4,0 điểm):
+Chuyên đề bắt buộc cho cả 5 câu: "${topicLabel}".
+Hãy tạo 5 bài toán thuộc đúng chuyên đề trên với độ khó phân hóa tăng dần rõ rệt từ Câu 1 đến Câu 5:
+- Câu 1 (4,0 điểm | cognitiveLevel: "Biết: 100%"): Mức độ nhận biết cơ bản nhất của chuyên đề.
+- Câu 2 (4,0 điểm | cognitiveLevel: "Hiểu: 70% • Vận dụng: 30%"): Mức độ thông hiểu, xử lý trường hợp cơ bản.
+- Câu 3 (4,0 điểm | cognitiveLevel: "Hiểu: 40% • Vận dụng: 60%"): Mức độ vận dụng trung bình, cần tối ưu vòng lặp.
+- Câu 4 (4,0 điểm | cognitiveLevel: "Hiểu: 20% • Vận dụng: 80%"): Mức độ vận dụng cao hơn với ràng buộc dữ liệu lớn N <= 10^5.
+- Câu 5 (4,0 điểm | cognitiveLevel: "Vận dụng: 100%"): Bài toán phân loại học sinh giỏi xuất sắc của chuyên đề này.`
+          };
+        } else {
+          const q1 = document.getElementById('slot-q1').value;
+          const q2 = document.getElementById('slot-q2').value;
+          const q3 = document.getElementById('slot-q3').value;
+          const q4 = document.getElementById('slot-q4').value;
+          const q5 = document.getElementById('slot-q5').value;
+          return {
+            modeLabel: 'Option 1: Tùy Chọn Dạng Bài Từng Câu (5 Câu - 20đ)',
+            instruction: `CHẾ ĐỘ TÙY CHỌN DẠNG BÀI RIÊNG CHO TỪNG CÂU (Tổng 20 điểm = 5 câu × 4,0 điểm):
+- Câu 1 (4,0 điểm | cognitiveLevel: "Biết: 100%" | topic: "${q1}"): Mức độ cơ bản (Biết).
+- Câu 2 (4,0 điểm | cognitiveLevel: "Hiểu: 70% • Vận dụng: 30%" | topic: "${q2}"): Mức độ Hiểu & Vận dụng nhẹ.
+- Câu 3 (4,0 điểm | cognitiveLevel: "Hiểu: 40% • Vận dụng: 60%" | topic: "${q3}"): Mức độ Hiểu & Vận dụng.
+- Câu 4 (4,0 điểm | cognitiveLevel: "Hiểu: 20% • Vận dụng: 80%" | topic: "${q4}"): Mức độ Vận dụng.
+- Câu 5 (4,0 điểm | cognitiveLevel: "Hiểu: 20% • Vận dụng: 80%" | topic: "${q5}"): Mức độ Vận dụng phân loại HSG.`
+          };
         }
       }
     }
 
     async function generateExamWithGemini() {
-      const apiKey = (localStorage.getItem('lc_gemini_api_key') || '').trim();
+      const apiKey = (localStorage.getItem('thcs_gemini_api_key') || '').trim();
       if (!apiKey) {
-        showToast('⚠️ Vui lòng nhập Google Gemini API Key trong mục "Cấu hình AI & Đồng bộ" trước!', 'WARNING');
-        openSettingsModal();
+        alert('Vui lòng nhập Google Gemini API Key trong mục "Cấu hình AI & Đồng bộ" để gọi AI sinh đề mới!');
         return;
       }
 
       const theme = document.getElementById('gemini-theme-input').value.trim();
+      const diff = document.getElementById('gemini-difficulty-select').value;
       const loadingBar = document.getElementById('gemini-loading-bar');
       const btn = document.getElementById('btn-trigger-gemini');
+      const { modeLabel, instruction } = buildStructureInstructionForOption();
+
       loadingBar.classList.remove('hidden');
       btn.disabled = true;
 
-      let structureRequirement = '';
-      let modeLabel = '';
+      const promptText = `Bạn là chuyên gia ra đề thi Học sinh giỏi môn Tin học cấp THCS.
+Hãy tạo một đề thi hoàn chỉnh gồm ĐÚNG 5 CÂU HỎI lập trình (mỗi câu 4,0 điểm, tổng 20 điểm) với chủ đề bối cảnh: "${theme}" và mức độ: "${diff === 'THCS_FOUNDATION' ? 'Nền tảng ôn luyện cơ bản cho HSG THCS' : 'Chuẩn đề thi HSG Tin học THCS cấp Huyện/Tỉnh'}".
 
-      if (selectedGeminiOption === 'OPTION_FULL_MATRIX') {
-        modeLabel = 'Đề trọn gói 5 câu chuẩn ma trận THCS (20 điểm)';
-        structureRequirement = `CHẾ ĐỘ 2: SINH 1 ĐỀ TRỌN GÓI 5 CÂU CHUẨN MA TRẬN ĐỀ THI HSG TIN HỌC THCS (Tổng 20 điểm, mỗi câu 4,0 điểm; tỷ lệ nhận thức: Biết 20%, Hiểu 30%, Vận dụng 50%):
-- Câu 1 (4,0 điểm | bloomLevel: "Biết: 100%"): Chủ đề Cấu trúc lặp, cấu trúc rẽ nhánh cơ bản (Sử dụng cấu trúc rẽ nhánh và vòng lặp giải bài toán mức cơ bản).
-- Câu 2 (4,0 điểm | bloomLevel: "Hiểu: 70% • Vận dụng: 30%"): Chủ đề Xâu kí tự (Chuẩn hóa, nén, giải nén, đếm từ, đếm kí tự, cắt từ, kiểm tra xâu đối xứng, chuyển số sang xâu, chuyển xâu sang số, mã hóa xâu, so sánh xâu).
-- Câu 3 (4,0 điểm | bloomLevel: "Hiểu: 40% • Vận dụng: 60%"): Chủ đề Số học (Kiểm tra nguyên tố, chia hết, chia có dư, số chính phương, đếm ước, ƯCLN/BCNN, số bậc thang, tổng các chữ số hoặc tính chất số học tự định nghĩa).
-- Câu 4 (4,0 điểm | bloomLevel: "Hiểu: 20% • Vận dụng: 80%"): Chủ đề Xử lý trên mảng một chiều (Duyệt mảng, tính tổng, tìm max/min, sắp xếp, tìm kiếm nhị phân, sàng nguyên tố, đếm phần tử đặc biệt, bài toán dãy con tăng/giảm/tổng lớn nhất).
-- Câu 5 (4,0 điểm | bloomLevel: "Hiểu: 20% • Vận dụng: 80%"): Chủ đề Các kỹ thuật giải bài toán mở rộng (Hai con trỏ, tham lam, cộng dồn, đếm phân phối, quy hoạch động cơ bản như dãy con/chia kẹo/balo đơn giản, hoặc quay lui tổ hợp/hoán vị).`;
-      } else {
-        const specTopic = document.getElementById('gemini-specific-topic-select').value;
-        const topicDescriptions = {
-          TOPIC_LOOP_BRANCH: 'Chuyên đề Cấu trúc rẽ nhánh & Cấu trúc lặp cơ bản (Cả 5 câu đều thuộc chủ đề rẽ nhánh/vòng lặp, độ khó tăng dần từ mức Biết ở Câu 1, 2 đến mức Hiểu/Vận dụng ở Câu 3, 4, 5)',
-          TOPIC_STRING: 'Chuyên đề Xâu kí tự THCS (Cả 5 câu đều thuộc chủ đề Xâu kí tự: Câu 1 đếm/kiểm tra kí tự cơ bản; Câu 2 chuẩn hóa/cắt từ; Câu 3 kiểm tra đối xứng/chuyển số-xâu; Câu 4 nén/giải nén xâu; Câu 5 mã hóa/so sánh/xâu con vận dụng)',
-          TOPIC_NUMBER_THEORY: 'Chuyên đề Số học THCS (Cả 5 câu đều thuộc chủ đề Số học: Câu 1 chia hết/chia dư/tổng chữ số; Câu 2 số chính phương/số bậc thang; Câu 3 ƯCLN/BCNN; Câu 4 đếm ước/tổng ước N <= 10^12; Câu 5 số nguyên tố/sàng/tính chất số học vận dụng)',
-          TOPIC_ARRAY_1D: 'Chuyên đề Mảng một chiều THCS (Cả 5 câu đều thuộc chủ đề Mảng 1 chiều: Câu 1 duyệt mảng/tổng/max-min; Câu 2 đếm phần tử đặc biệt; Câu 3 sắp xếp/sàng nguyên tố trên mảng; Câu 4 tìm kiếm nhị phân trên mảng; Câu 5 bài toán dãy con tăng/tổng lớn nhất)',
-          TOPIC_ADVANCED_TECH: 'Chuyên đề Các kỹ thuật mở rộng THCS (Cả 5 câu đều rèn kỹ thuật nâng cao THCS: Câu 1 mảng cộng dồn 1 chiều; Câu 2 đếm phân phối; Câu 3 kỹ thuật tham lam; Câu 4 kỹ thuật hai con trỏ; Câu 5 quy hoạch động cơ bản hoặc quay lui)',
-          TOPIC_CUSTOM_5: `Tùy chỉnh từng câu theo yêu cầu giáo viên:
-  + Câu 1 (4,0 điểm): ${document.getElementById('custom-q1').value}
-  + Câu 2 (4,0 điểm): ${document.getElementById('custom-q2').value}
-  + Câu 3 (4,0 điểm): ${document.getElementById('custom-q3').value}
-  + Câu 4 (4,0 điểm): ${document.getElementById('custom-q4').value}
-  + Câu 5 (4,0 điểm): ${document.getElementById('custom-q5').value}`
-        };
-        modeLabel = 'Luyện chuyên đề 5 câu (20 điểm)';
-        structureRequirement = `CHẾ ĐỘ 1: SINH ĐỀ LUYỆN TẬP 5 CÂU THEO DẠNG BÀI CHUYÊN SÂU (Vẫn phải xuất ĐỦ 5 CÂU, mỗi câu 4,0 điểm, tổng 20 điểm, sắp xếp độ khó tăng dần từ Câu 1 đến Câu 5):
-${topicDescriptions[specTopic]}`;
-      }
+QUY ĐỊNH BẮT BUỘC VỀ HÌNH THỨC THI THCS & SINH TEST:
+1. Không sử dụng vào ra bằng tệp (freopen / file). Toàn bộ dữ liệu vào đọc từ bàn phím (stdin) và kết quả ghi ra màn hình (stdout).
+2. MỖI CÂU PHẢI CÓ ĐÚNG 20 TEST CASE trong mảng "tests" (tổng 100 test cho 5 câu, mỗi test 0,20 điểm):
+   - Test #1 - #3: Các test ví dụ trong đề bài và các trường hợp nhỏ cơ bản.
+   - Test #4 - #9: Các trường hợp biên đặc biệt nhất của đề bài (ví dụ: N = 1, N = 2, A = B, K = 0, kết quả bằng 0, không tồn tại đáp án trả về -1/NO, tất cả phần tử bằng nhau, dãy tăng dần/giảm dần ngặt, xâu toàn ký tự giống nhau, số nguyên tố lớn, số chính phương...).
+   - Test #10 - #15: Các bộ dữ liệu sinh ngẫu nhiên đa dạng giá trị tuân thủ chính xác 100% ràng buộc của Subtask 1.
+   - Test #16 - #20: Các test LỚN chạm trần giới hạn tối đa của Subtask cuối (ví dụ giá trị chạm mốc 10^9, 10^12, 10^14 để bẫy tràn số 32-bit int; hoặc mảng/xâu kích thước lớn) tuân thủ tuyệt đối ràng buộc đề bài.
+3. Cung cấp thêm "testGeneratorJs": thân hàm JavaScript trả về mảng các chuỗi input ngẫu nhiên & biên hợp lệ theo đúng ràng buộc đề bài (dùng làm nguồn dự phòng nếu cần).
 
-      const promptText = `Bạn là chuyên gia ra đề thi Học sinh giỏi môn Tin học cấp THCS (chấm tự động bằng Themis, nhập xuất chuẩn stdin/stdout, KHÔNG dùng tệp tin).
-Hãy biên soạn một đề thi hoàn chỉnh gồm ĐÚNG 5 CÂU HỎI lập trình (mỗi câu 4,0 điểm, tổng 20 điểm) với chủ đề bối cảnh: "${theme}".
+${instruction}
 
-${structureRequirement}
-
-YÊU CẦU KỸ THUẬT BẮT BUỘC:
-1. Nhập dữ liệu từ thiết bị vào chuẩn (stdin) và in kết quả ra thiết bị ra chuẩn (stdout), không nhắc tới file .INP/.OUT trong đề bài.
-2. Tiêu đề mỗi câu ghi rõ: "Câu 1. (4,0 điểm) Tên bài", "Câu 2. (4,0 điểm) Tên bài", ..., "Câu 5. (4,0 điểm) Tên bài".
-3. Chỉ trả về JSON thuần hợp lệ (không bọc \`\`\`json) theo đúng cấu trúc:
+YÊU CẦU ĐỊNH DẠNG JSON TRẢ VỀ (Chỉ trả về JSON thuần, không bọc markdown):
 {
   "examId": "THCS-${Date.now().toString().slice(-5)}",
   "modeLabel": "${modeLabel}",
-  "title": "Tên đề thi...",
+  "title": "Tên đề thi phù hợp...",
   "problems": [
     {
       "id": 1,
       "fileCode": "CAU1",
-      "topic": "Tên chủ đề ngắn gọn",
-      "bloomLevel": "Biết: 100%",
-      "title": "Câu 1. (4,0 điểm) Tên bài",
-      "statement": "Nội dung đề bài tiếng Việt rõ ràng, có thẻ <b> in đậm biến...",
-      "inputDesc": "Mô tả dữ liệu vào chuẩn stdin...",
-      "outputDesc": "Mô tả kết quả ra chuẩn stdout...",
+      "topic": "Tên chủ đề...",
+      "cognitiveLevel": "Biết: 100%",
+      "points": 4.0,
+      "title": "Câu 1. (4,0 điểm) Tên bài toán",
+      "statement": "Mô tả đề bài tiếng Việt rõ ràng, mạch lạc, dùng thẻ <b> in đậm biến...",
+      "inputDesc": "Mô tả dữ liệu vào từ bàn phím (stdin) và ghi rõ giới hạn ràng buộc...",
+      "outputDesc": "Mô tả kết quả ghi ra màn hình (stdout)...",
       "examples": [
-        { "input": "...", "output": "...", "explain": "Giải thích ví dụ..." }
+        { "input": "...", "output": "...", "explain": "Giải thích chi tiết ví dụ..." }
       ],
-      "constraints": ["Subtask 1...", "Subtask 2..."],
-      "referenceJs": "Đoạn thân hàm JavaScript nhận chuỗi 'input' (dữ liệu vào) và return chuỗi kết quả chuẩn xác 100% (chỉ dùng JS thuần, BigInt khi số lớn).",
+      "constraints": ["Subtask 1 (...% số test): ...", "Subtask 2 (...% số test): ..."],
+      "referenceJs": "Đoạn thân hàm JavaScript nhận biến chuỗi 'input' và return chuỗi kết quả chuẩn xác 100% (chỉ dùng JavaScript thuần, dùng BigInt nếu kết quả hoặc biến vượt quá 2*10^9).",
+      "testGeneratorJs": "Đoạn thân hàm JavaScript trả về mảng 15 chuỗi input ngẫu nhiên và trường hợp biên tuân thủ đúng ràng buộc đề bài.",
       "tests": [
         { "input": "test 1 input", "output": "test 1 exact output" }
       ]
     }
   ]
 }
-Mỗi câu phải có ĐÚNG 10 test cases trong mảng "tests" (bao gồm cả ví dụ, test biên và test lớn).`;
+Lưu ý: Toàn bộ 20 test trong "tests" phải tuân thủ nghiêm ngặt ràng buộc Input đã nêu trong đề bài và khớp 100% với kết quả của "referenceJs".`;
 
       const loadingTextEl = loadingBar.querySelector('p');
       try {
@@ -1729,87 +1684,90 @@ Mỗi câu phải có ĐÚNG 10 test cases trong mảng "tests" (bao gồm cả 
         }
 
         generatedExam.modeLabel = modeLabel;
-        generatedExam.problems.forEach((p, i) => {
-          p.id = i + 1;
-          p.fileCode = `CAU${i + 1}`;
-          verifyProblemTestsWithReference(p);
+        generatedExam.problems.forEach((p, idx) => {
+          p.id = idx + 1;
+          p.fileCode = `CAU${idx + 1}`;
+          p.points = 4.0;
+          ensureTwentyVerifiedTests(p);
         });
 
+        // Tự động lưu đề mới vào Kho Lưu Trữ (đề cũ vẫn nằm nguyên trong kho)
         const next = JSON.parse(JSON.stringify(appState));
+        if (!Array.isArray(next.examBank)) next.examBank = [];
+        next.examBank.push(createBankEntry(generatedExam, `AI (${usedModel})`));
         next.exam = generatedExam;
-        const sourceTag = selectedGeminiOption === 'OPTION_FULL_MATRIX'
-          ? 'Gemini AI - Trọn gói'
-          : 'Gemini AI - Theo chuyên đề';
-        pushExamToBank(next, generatedExam, sourceTag);
-        saveAppState(next, true);
+        saveAppState(next);
 
         closeGeminiGeneratorModal();
-        showToast(`🎉 Đã sinh đề 5 câu (20đ) & tự động lưu vào Kho đề qua [${usedModel}]: <strong>${generatedExam.title}</strong>`, 'SUCCESS');
+        const totalTests = generatedExam.problems.reduce((sum, p) => sum + (p.tests?.length || 0), 0);
+        alert(`🎉 Thành công qua mô hình [${usedModel}]!\nĐã sinh đề "${generatedExam.title}" (5 câu • ${totalTests} Test ngẫu nhiên & biên lớn) và tự động lưu vào Kho Lưu Trữ Đề Thi!`);
       } catch (err) {
-        showToast('❌ Không thể sinh đề từ Gemini AI: ' + err.message, 'ERROR');
+        alert('Không thể sinh đề từ Gemini AI: ' + err.message);
       } finally {
         loadingBar.classList.add('hidden');
         btn.disabled = false;
       }
     }
 
-    // Sinh lại 1 câu hỏi lẻ ngay tại thẻ câu hỏi của Giáo viên
-    async function regenerateSingleQuestionWithGemini(qIdx) {
-      const apiKey = (localStorage.getItem('lc_gemini_api_key') || '').trim();
+    async function regenerateSingleProblem(probIdx) {
+      const apiKey = (localStorage.getItem('thcs_gemini_api_key') || '').trim();
       if (!apiKey) {
-        showToast('⚠️ Vui lòng nhập Gemini API Key trước khi đổi mới câu hỏi!', 'WARNING');
+        alert('Vui lòng nhập Google Gemini API Key trong mục "Cấu hình AI & Đồng bộ"!');
         openSettingsModal();
         return;
       }
 
-      const oldProb = appState.exam.problems[qIdx];
-      const btn = document.getElementById(`btn-regen-q-${qIdx}`);
+      const oldProb = appState.exam.problems[probIdx];
+      const btn = document.getElementById(`btn-regen-q-${probIdx}`);
       if (btn) {
         btn.disabled = true;
-        btn.innerHTML = '⏳ Đang sinh lại...';
+        btn.innerHTML = '⏳ Đang đổi (20 test)...';
       }
 
-      const promptText = `Hãy tạo MỘT bài toán lập trình mới thay thế cho Câu ${qIdx + 1} (4,0 điểm) trong đề thi HSG Tin học THCS (chấm Themis stdin/stdout, không dùng file).
-Giữ nguyên chủ đề "${oldProb.topic}" và mức độ "${oldProb.bloomLevel || 'Chuẩn THCS'}" nhưng nội dung bài toán hoàn toàn mới lạ, hấp dẫn.
-Trả về JSON thuần cho đúng 1 đối tượng problem:
+      const promptText = `Bạn là chuyên gia ra đề thi Học sinh giỏi môn Tin học cấp THCS.
+Hãy thay thế bài toán cũ "${oldProb.title}" bằng một bài toán MỚI HOÀN TOÀN (4,0 điểm) giữ nguyên chủ đề "${oldProb.topic}" và cấp độ tư duy "${oldProb.cognitiveLevel || 'Chuẩn THCS'}".
+Quy định bắt buộc:
+- Nhập xuất chuẩn bàn phím/màn hình (stdin/stdout), không dùng tệp.
+- Sinh ĐÚNG 20 TEST CASE trong mảng "tests" gồm: Test ví dụ, các trường hợp biên đặc biệt nhất (N nhỏ nhất, kết quả 0/-1, phần tử bằng nhau, tăng/giảm ngặt), các test số ngẫu nhiên tuân thủ ràng buộc, và các test LỚN chạm trần giới hạn đề bài (bẫy tràn số 32-bit int bằng BigInt).
+
+Trả về JSON thuần (1 đối tượng câu hỏi duy nhất):
 {
-  "id": ${qIdx + 1},
-  "fileCode": "CAU${qIdx + 1}",
+  "id": ${oldProb.id},
+  "fileCode": "CAU${oldProb.id}",
   "topic": "${oldProb.topic}",
-  "bloomLevel": "${oldProb.bloomLevel || 'Chuẩn THCS'}",
-  "title": "Câu ${qIdx + 1}. (4,0 điểm) Tên bài mới",
-  "statement": "...",
-  "inputDesc": "...",
-  "outputDesc": "...",
-  "examples": [{ "input": "...", "output": "...", "explain": "..." }],
-  "constraints": ["..."],
-  "referenceJs": "Thân hàm JS nhận biến 'input' và return chuỗi kết quả chuẩn xác 100%",
-  "tests": [
-    { "input": "...", "output": "..." }
-  ]
-}
-Đảm bảo có đúng 10 test cases trong mảng "tests".`;
+  "cognitiveLevel": "${oldProb.cognitiveLevel || 'Chuẩn THCS'}",
+  "points": 4.0,
+  "title": "Câu ${oldProb.id}. (4,0 điểm) Tên bài mới",
+  "statement": "Đề bài tiếng Việt...",
+  "inputDesc": "Mô tả input và giới hạn ràng buộc...",
+  "outputDesc": "Mô tả output...",
+  "examples": [ { "input": "...", "output": "...", "explain": "..." } ],
+  "constraints": ["Subtask 1...", "Subtask 2..."],
+  "referenceJs": "Thân hàm JS nhận 'input' và return chuỗi kết quả (dùng BigInt nếu số lớn)...",
+  "testGeneratorJs": "Thân hàm JS trả về mảng 15 input ngẫu nhiên & biên hợp lệ...",
+  "tests": [ { "input": "...", "output": "..." } ]
+}`;
 
       try {
-        const { text: rawJson, usedModel } = await callGeminiWithSmartFallback(apiKey, promptText, 0.8);
-        const newProb = JSON.parse(rawJson);
-        newProb.id = qIdx + 1;
-        newProb.fileCode = `CAU${qIdx + 1}`;
-        verifyProblemTestsWithReference(newProb);
+        const { text: rawJsonText, usedModel } = await callGeminiWithSmartFallback(apiKey, promptText, 0.75);
+        const newProb = JSON.parse(rawJsonText);
+        newProb.id = oldProb.id;
+        newProb.fileCode = `CAU${oldProb.id}`;
+        newProb.points = 4.0;
+        ensureTwentyVerifiedTests(newProb);
 
         const next = JSON.parse(JSON.stringify(appState));
-        next.exam.problems[qIdx] = newProb;
-        next.exam.examId = 'THCS-' + Date.now().toString().slice(-5);
-        pushExamToBank(next, next.exam, 'Gemini AI - Đổi mới câu');
-        saveAppState(next, true);
-        showToast(`✅ Đã đổi mới Câu ${qIdx + 1} & lưu bản mới vào Kho đề bằng [${usedModel}]!`, 'SUCCESS');
+        next.exam.problems[probIdx] = newProb;
+        if (!Array.isArray(next.examBank)) next.examBank = [];
+        next.examBank.push(createBankEntry(next.exam, `Đổi mới Câu ${oldProb.id} (${usedModel})`));
+        saveAppState(next);
+        alert(`✅ Đã đổi mới Câu ${oldProb.id} thành công (${newProb.tests.length} test) và lưu bản mới vào Kho Đề!`);
       } catch (err) {
-        showToast('❌ Lỗi đổi mới câu hỏi: ' + err.message, 'ERROR');
+        alert('Lỗi khi đổi mới câu hỏi: ' + err.message);
       } finally {
         if (btn) {
           btn.disabled = false;
-          btn.innerHTML = '<i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Đổi mới câu này';
-          if (window.lucide) lucide.createIcons();
+          btn.innerHTML = 'Đổi mới câu này (20 Test)';
         }
       }
     }
@@ -1823,7 +1781,7 @@ using namespace std;
 int main() {
     ios_base::sync_with_stdio(false);
     cin.tie(NULL);
-    // ${prob.title} (Nhap xuat chuan stdin/stdout - Khong mo file)
+    // ${prob.title} (Nhap xuat chuan cin/cout, khong dung tep)
     
     return 0;
 }`;
@@ -1835,13 +1793,13 @@ def solve():
     data = sys.stdin.read().split()
     if not data:
         return
-    # ${prob.title} (Nhap xuat chuan stdin/stdout)
+    # ${prob.title} (Nhap xuat chuan stdin/stdout, khong dung tep)
     
 
 if __name__ == '__main__':
     solve()`;
       }
-      return `// Hàm solve(input) nhận toàn bộ dữ liệu vào (stdin) dạng chuỗi và trả về kết quả (stdout)
+      return `// Hàm solve(input) nhận toàn bộ dữ liệu vào dạng chuỗi (string) và trả về chuỗi kết quả (output)
 function solve(input) {
     const tokens = input.trim().split(/\\s+/);
     // Viết lời giải ${prob.title} tại đây:
@@ -1854,6 +1812,7 @@ function solve(input) {
       activeProblemIdx = idx;
       const problems = appState.exam.problems;
       const prob = problems[idx];
+      const testCount = prob.tests?.length || 20;
 
       const tabsContainer = document.getElementById('student-problem-tabs');
       tabsContainer.innerHTML = '';
@@ -1873,12 +1832,16 @@ function solve(input) {
       });
 
       document.getElementById('prob-topic-badge').innerText = `Chủ đề: ${prob.topic}`;
-      document.getElementById('prob-bloom-badge').innerText = prob.bloomLevel || 'Chuẩn THCS';
+      document.getElementById('prob-level-badge').innerText = prob.cognitiveLevel || 'Chuẩn THCS';
       document.getElementById('prob-title').innerText = prob.title;
-      document.getElementById('prob-file-tag').innerText = 'stdin / stdout';
       document.getElementById('prob-statement').innerHTML = prob.statement;
       document.getElementById('prob-input-desc').innerHTML = prob.inputDesc;
       document.getElementById('prob-output-desc').innerHTML = prob.outputDesc;
+
+      const btnGrade = document.getElementById('btn-grade-problem');
+      if (btnGrade) {
+        btnGrade.innerHTML = `<i data-lucide="check-square" class="w-3.5 h-3.5"></i> Chấm Bài Này (${testCount} Test • 4.0đ)`;
+      }
 
       const exBody = document.getElementById('prob-examples-body');
       exBody.innerHTML = '';
@@ -1900,17 +1863,16 @@ function solve(input) {
       const savedCode = studentDrafts[draftKey] || getCodeTemplate(lang, prob);
       document.getElementById('student-code-textarea').value = savedCode;
       document.getElementById('current-problem-score-badge').innerText = `Điểm câu này: ${(studentScores[idx] || 0).toFixed(2)} / 4.00 đ`;
+      if (window.lucide) lucide.createIcons();
     }
 
-    function onLanguageChange() {
-      renderStudentProblem(activeProblemIdx);
-    }
+    function onLanguageChange() { renderStudentProblem(activeProblemIdx); }
 
     function saveCurrentDraftCode() {
       const lang = document.getElementById('student-lang-select').value;
       const draftKey = `${appState.exam.examId}_p${activeProblemIdx}_${lang}`;
       studentDrafts[draftKey] = document.getElementById('student-code-textarea').value;
-      localStorage.setItem('lc_hsg_student_drafts_v2', JSON.stringify(studentDrafts));
+      localStorage.setItem('thcs_hsg_student_drafts_v4', JSON.stringify(studentDrafts));
     }
 
     function resetCurrentCodeTemplate() {
@@ -1938,20 +1900,21 @@ function solve(input) {
           return testList.map((t) => ({ passed: false, expected: t.output, actual: '', error: err.message }));
         }
       } else {
-        const apiKey = (localStorage.getItem('lc_gemini_api_key') || '').trim();
+        const apiKey = (localStorage.getItem('thcs_gemini_api_key') || '').trim();
         if (!apiKey) {
-          consoleBox.innerHTML = `<p class="text-amber-300">⚠️ Em đang viết bằng <strong>${lang}</strong>. Để trình duyệt tự động biên dịch/chấm C++ và Python, hãy nhập <strong>Gemini API Key</strong> trong mục Cấu hình (hoặc chuyển ngôn ngữ sang <strong>JavaScript</strong> để chấm trực tiếp không cần Key!).</p>`;
+          consoleBox.innerHTML = `<p class="text-amber-300">⚠️ Bạn đang viết bằng <strong>${lang}</strong>. Để hệ thống tự động biên dịch/chấm C++ và Python, hãy nhập <strong>Gemini API Key</strong> trong mục Cấu hình (hoặc chuyển sang <strong>JavaScript</strong> để chấm trực tiếp Offline).</p>`;
           return null;
         }
 
-        consoleBox.innerHTML = `<p class="text-indigo-300 animate-pulse">⏳ Đang gửi mã nguồn ${lang} tới Gemini AI Judge (chuẩn Themis) để chấm trên ${testList.length} test cases...</p>`;
+        consoleBox.innerHTML = `<p class="text-indigo-300 animate-pulse">⏳ Đang chấm mã nguồn ${lang} theo chuẩn Themis trên ${testList.length} test cases...</p>`;
         const judgePrompt = `Bạn là trình chấm bài tự động Themis cho kỳ thi HSG Tin học THCS.
 Đề bài: ${prob.title}
 Mã nguồn học sinh (${lang}):
 \`\`\`
 ${code}
 \`\`\`
-Hãy phân tích logic, kiểm tra lỗi biên dịch, giới hạn thời gian và chạy giả lập chính xác mã nguồn trên từng test case sau:
+Lưu ý quy chế thi THCS: Học sinh phải sử dụng nhập xuất chuẩn (stdin/stdout), không được dùng freopen hay mở tệp. Nếu bài làm dùng freopen hoặc mở tệp, hãy báo lỗi error: "Vi phạm quy chế: Không được dùng vào ra bằng tệp".
+Hãy kiểm tra kỹ các trường hợp biên và tràn số (int 32-bit vs long long 64-bit) trên từng test case sau:
 ${JSON.stringify(testList.map((t, i) => ({ testIndex: i + 1, input: t.input, expectedOutput: t.output })))}
 
 Trả về JSON thuần theo mẫu:
@@ -1987,7 +1950,7 @@ Trả về JSON thuần theo mẫu:
         consoleBox.innerHTML += `
           <div class="p-2 rounded-lg border ${r.passed ? 'bg-emerald-950/40 border-emerald-700 text-emerald-300' : 'bg-rose-950/40 border-rose-700 text-rose-300'}">
             <strong>Ví dụ #${i + 1}: ${r.passed ? 'ĐÚNG (AC)' : 'SAI (WA)'}</strong>
-            ${r.error ? ` — Lỗi: ${r.error}` : ` — Kỳ vọng: <code>${r.expected}</code> | Kết quả của em: <code>${r.actual}</code>`}
+            ${r.error ? ` — Lỗi: ${r.error}` : ` — Kỳ vọng: <code>${r.expected}</code> | Kết quả của bạn: <code>${r.actual}</code>`}
           </div>
         `;
       });
@@ -2000,9 +1963,10 @@ Trả về JSON thuần theo mẫu:
       if (!results) return;
 
       const passedCount = results.filter(r => r.passed).length;
-      const earnedScore = (passedCount / tests.length) * 4.0;
+      const pointPerTest = tests.length > 0 ? (4.0 / tests.length) : 0.2;
+      const earnedScore = passedCount * pointPerTest;
       studentScores[activeProblemIdx] = earnedScore;
-      localStorage.setItem('lc_hsg_student_scores_v2', JSON.stringify(studentScores));
+      localStorage.setItem('thcs_hsg_student_scores_v4', JSON.stringify(studentScores));
 
       const consoleBox = document.getElementById('test-results-console');
       consoleBox.innerHTML = `
@@ -2014,8 +1978,8 @@ Trả về JSON thuần theo mẫu:
       results.forEach((r, i) => {
         consoleBox.innerHTML += `
           <div class="flex items-center justify-between px-2.5 py-1.5 rounded ${r.passed ? 'bg-emerald-950/30 text-emerald-300' : 'bg-rose-950/30 text-rose-300'}">
-            <span>Test #${i + 1}: ${r.passed ? 'Accepted (Đúng)' : (r.error ? 'Runtime/Compile Error' : 'Wrong Answer')}</span>
-            <span class="text-[11px] opacity-80">${r.passed ? '+0.40đ' : `Out: "${r.actual}" (Chuẩn: "${r.expected}")`}</span>
+            <span>Test #${i + 1}: ${r.passed ? 'Accepted (Đúng)' : (r.error ? r.error : 'Wrong Answer')}</span>
+            <span class="text-[11px] opacity-80">${r.passed ? `+${pointPerTest.toFixed(2)}đ` : `Out: "${r.actual}" (Chuẩn: "${r.expected}")`}</span>
           </div>
         `;
       });
@@ -2025,29 +1989,27 @@ Trả về JSON thuần theo mẫu:
 
     function submitEntireExam() {
       const total = studentScores.reduce((a, b) => a + Number(b), 0);
-      showConfirmDialog(
-        'Xác nhận nộp toàn bộ 5 bài thi',
-        `Em có chắc chắn muốn nộp bài lên hệ thống của Giáo viên?\nTổng điểm hiện tại: ${total.toFixed(2)} / 20.00 điểm.`,
-        () => {
-          const lang = document.getElementById('student-lang-select').value;
-          const codes = appState.exam.problems.map((_, i) => {
-            const draftKey = `${appState.exam.examId}_p${i}_${lang}`;
-            return studentDrafts[draftKey] || '';
-          });
+      if (!confirm(`Xác nhận nộp toàn bộ 5 bài thi lên hệ thống Giáo viên?\nTổng điểm hiện tại của bạn: ${total.toFixed(2)} / 20.00 điểm.`)) {
+        return;
+      }
 
-          const next = JSON.parse(JSON.stringify(appState));
-          if (!next.submissions) next.submissions = [];
-          next.submissions.push({
-            studentName: currentSession?.name || 'Học sinh THCS',
-            submittedAt: new Date().toLocaleTimeString('vi-VN') + ' ' + new Date().toLocaleDateString('vi-VN'),
-            scores: [...studentScores],
-            codes
-          });
+      const lang = document.getElementById('student-lang-select').value;
+      const codes = appState.exam.problems.map((_, i) => {
+        const draftKey = `${appState.exam.examId}_p${i}_${lang}`;
+        return studentDrafts[draftKey] || '';
+      });
 
-          saveAppState(next, true);
-          showToast(`🎉 Đã nộp bài thành công! Tổng điểm của em: <strong>${total.toFixed(2)} / 20.00 điểm</strong>.`, 'SUCCESS');
-        }
-      );
+      const next = JSON.parse(JSON.stringify(appState));
+      if (!next.submissions) next.submissions = [];
+      next.submissions.push({
+        studentName: currentSession?.name || 'Học sinh ẩn danh',
+        submittedAt: new Date().toLocaleTimeString('vi-VN') + ' ' + new Date().toLocaleDateString('vi-VN'),
+        scores: [...studentScores],
+        codes
+      });
+
+      saveAppState(next);
+      alert(`🎉 Đã nộp bài thành công!\nTổng điểm của bạn: ${total.toFixed(2)} / 20.00 điểm. Giáo viên đã nhận được bài làm và mã nguồn của bạn.`);
     }
 
     function startStudentTimer() {
@@ -2068,26 +2030,24 @@ Trả về JSON thuần theo mẫu:
 
     // ==================== CÀI ĐẶT API KEY & FIREBASE ====================
     function openSettingsModal() {
-      document.getElementById('cfg-gemini-key').value = localStorage.getItem('lc_gemini_api_key') || '';
-      const savedM = localStorage.getItem('lc_gemini_model') || 'AUTO';
+      document.getElementById('cfg-gemini-key').value = localStorage.getItem('thcs_gemini_api_key') || '';
+      const savedM = localStorage.getItem('thcs_gemini_model') || 'AUTO';
       const selM = document.getElementById('cfg-gemini-model');
-      if (![...selM.options].some(o => o.value === savedM)) {
-        selM.innerHTML += `<option value="${savedM}">${savedM}</option>`;
-      }
+      if (![...selM.options].some(o => o.value === savedM)) { selM.innerHTML += `<option value="${savedM}">${savedM}</option>`; }
       selM.value = savedM;
-      document.getElementById('cfg-firebase-url').value = localStorage.getItem('lc_hsg_fb_url') || '';
-      document.getElementById('cfg-room-id').value = localStorage.getItem('lc_hsg_room_id') || 'phong_hsg_thcs_01';
+      document.getElementById('cfg-firebase-url').value = localStorage.getItem('thcs_hsg_fb_url') || '';
+      document.getElementById('cfg-room-code').value = localStorage.getItem('thcs_hsg_room_code') || 'hsg_thcs_2026';
       document.getElementById('settings-modal').classList.remove('hidden');
     }
     function closeSettingsModal() { document.getElementById('settings-modal').classList.add('hidden'); }
     function saveAllSettings() {
-      localStorage.setItem('lc_gemini_api_key', document.getElementById('cfg-gemini-key').value.trim());
-      localStorage.setItem('lc_gemini_model', document.getElementById('cfg-gemini-model').value.trim() || 'AUTO');
-      localStorage.setItem('lc_hsg_fb_url', document.getElementById('cfg-firebase-url').value.trim());
-      localStorage.setItem('lc_hsg_room_id', document.getElementById('cfg-room-id').value.trim() || 'phong_hsg_thcs_01');
+      localStorage.setItem('thcs_gemini_api_key', document.getElementById('cfg-gemini-key').value.trim());
+      localStorage.setItem('thcs_gemini_model', document.getElementById('cfg-gemini-model').value.trim() || 'AUTO');
+      localStorage.setItem('thcs_hsg_fb_url', document.getElementById('cfg-firebase-url').value.trim());
+      localStorage.setItem('thcs_hsg_room_code', document.getElementById('cfg-room-code').value.trim() || 'hsg_thcs_2026');
       initFirebaseSync();
       closeSettingsModal();
-      showToast('✅ Đã lưu cấu hình Gemini AI & Đồng bộ từ xa!', 'SUCCESS');
+      alert('Đã lưu cấu hình Gemini API & Đồng bộ!');
     }
   </script>
 </body>
