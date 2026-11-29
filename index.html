@@ -69,61 +69,61 @@
   <!-- ==================== MÀN HÌNH ĐĂNG NHẬP ==================== -->
   <section id="login-view" class="flex-1 flex items-center justify-center p-4">
     <div class="max-w-5xl w-full grid grid-cols-1 md:grid-cols-12 bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden shadow-2xl">
-      <!-- Cột trái: Trải nghiệm nhanh -->
+      <!-- Cột trái: Trải nghiệm nhanh & Thống kê đội tuyển -->
       <div class="md:col-span-5 bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 p-7 flex flex-col justify-between border-b md:border-b-0 md:border-r border-slate-800">
         <div class="space-y-4">
           <span class="inline-block px-3 py-1 rounded-full bg-blue-400/20 border border-blue-400/40 text-blue-300 text-xs font-bold">
-            VÀO NHANH ĐỂ TRẢI NGHIỆM (1-CLICK)
+            ĐỘI TUYỂN HSG TIN HỌC THCS (13 THÀNH VIÊN)
           </span>
           <h1 class="text-2xl font-black text-white leading-snug">
             Phòng Luyện Thi HSG Tin Học THCS
           </h1>
           <p class="text-xs text-blue-200 leading-relaxed">
-            Bám sát ma trận <strong>5 câu – 20 điểm</strong> (Biết 20% • Hiểu 30% • Vận dụng 50%), tích hợp <strong>Gemini AI</strong> sinh đề kèm <strong>10 Test đầy đủ các mức độ/câu</strong> và <strong>Kho lưu trữ đề thi</strong>.
+            Mỗi học sinh có <strong>Tài khoản & Mã PIN riêng</strong>. Hệ thống tự động lưu điểm cao nhất và mã nguồn của từng em theo <strong>từng đề thi & từng câu</strong>.
           </p>
 
           <div class="space-y-2.5 pt-2">
-            <button onclick="quickEnter('TEACHER', 'Giáo viên Bộ môn Tin học')" class="w-full py-3.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs text-left flex items-center justify-between shadow-lg transition">
-              <span>1. Vào vai GIÁO VIÊN (Sinh đề AI, Kho đề & Bảng điểm)</span>
+            <button onclick="quickEnterTeacher()" class="w-full py-3.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs text-left flex items-center justify-between shadow-lg transition">
+              <span>1. Vào nhanh GIÁO VIÊN (Sinh đề AI & Ma trận theo dõi)</span>
               <i data-lucide="arrow-right" class="w-4 h-4"></i>
             </button>
-            <button onclick="quickEnter('STUDENT', 'Nguyễn Minh Anh - 9A1')" class="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs text-left flex items-center justify-between shadow-lg transition">
-              <span>2. Vào vai HỌC SINH (Làm bài 5 câu, Chạy thử & Nộp bài)</span>
+            <button onclick="quickEnterDemoStudent()" class="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs text-left flex items-center justify-between shadow-lg transition">
+              <span>2. Vào thử bằng TK HS01 (Vũ Hải Đăng - Lớp 9)</span>
               <i data-lucide="arrow-right" class="w-4 h-4"></i>
             </button>
           </div>
         </div>
 
         <div class="pt-5 text-[11px] text-slate-400 border-t border-white/10 mt-6 space-y-1">
-          <p>• Nhập xuất chuẩn <code>stdin / stdout</code> (không dùng tệp) đúng quy chế thi Themis.</p>
-          <p>• Hỗ trợ chấm tự động C++ (Code::Blocks 20.03), Python (Thonny) và JavaScript.</p>
+          <p>• Tự động lưu tiến độ ngay khi bấm <strong>Chấm Bài Này</strong> trên từng câu.</p>
+          <p>• Hỗ trợ chấm tự động C++ (Code::Blocks 20.03), Python (Thonny) và JS.</p>
         </div>
       </div>
 
-      <!-- Cột phải: Đăng nhập chính thức -->
+      <!-- Cột phải: Đăng nhập chính thức theo Tài khoản Học sinh / Giáo viên -->
       <div class="md:col-span-7 p-7 space-y-5">
         <div>
-          <h2 class="text-xl font-extrabold text-white">Đăng Nhập Lớp Học Trực Tuyến</h2>
-          <p class="text-xs text-slate-400 mt-1">Học sinh nhập Họ tên & Lớp để hệ thống lưu điểm (thang 20) vào bảng điểm của Giáo viên.</p>
+          <h2 class="text-xl font-extrabold text-white">Đăng Nhập Tài Khoản Cá Nhân</h2>
+          <p class="text-xs text-slate-400 mt-1">Học sinh chọn đúng tên tài khoản của mình trong danh sách đội tuyển và nhập Mã PIN để làm bài.</p>
         </div>
 
         <div class="space-y-4">
           <div>
             <label class="block text-xs font-bold text-slate-300 mb-1.5">Vai trò tham gia:</label>
             <select id="login-role" onchange="toggleLoginFields()" class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3.5 py-3 text-sm font-bold text-white focus:outline-none focus:border-blue-400">
-              <option value="STUDENT">Học sinh (Thí sinh dự thi)</option>
-              <option value="TEACHER">Giáo viên (Tạo đề, Quản lý kho đề & Chấm điểm)</option>
+              <option value="STUDENT">Học sinh Đội tuyển (Đăng nhập theo Tài khoản cá nhân)</option>
+              <option value="TEACHER">Giáo viên (Tạo đề, Quản lý danh sách HS & Ma trận điểm)</option>
             </select>
           </div>
 
-          <div id="student-info-fields" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div id="student-info-fields" class="space-y-3">
             <div>
-              <label class="block text-xs font-bold text-slate-300 mb-1.5">Họ và tên học sinh:</label>
-              <input type="text" id="login-student-name" placeholder="Ví dụ: Trần Văn Nam" class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-blue-400">
+              <label class="block text-xs font-bold text-slate-300 mb-1.5">Chọn Tài khoản Học sinh (STT - Họ tên - Lớp):</label>
+              <select id="login-student-select" class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3.5 py-3 text-sm font-bold text-emerald-300 focus:outline-none focus:border-emerald-400"></select>
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-300 mb-1.5">Lớp / Trường THCS:</label>
-              <input type="text" id="login-student-class" placeholder="Ví dụ: 9A - THCS Lê Quý Đôn" class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-blue-400">
+              <label class="block text-xs font-bold text-slate-300 mb-1.5">Mã PIN Học sinh (Mặc định: <code class="text-amber-400">1234</code>):</label>
+              <input type="password" id="login-student-pin" value="1234" placeholder="Nhập mã PIN của bạn..." class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3.5 py-2.5 text-sm font-mono text-amber-300 focus:outline-none focus:border-amber-400">
             </div>
           </div>
 
@@ -133,7 +133,7 @@
           </div>
 
           <button onclick="submitFormalLogin()" class="w-full py-3.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-black text-sm shadow-lg transition flex items-center justify-center gap-2">
-            <i data-lucide="log-in" class="w-4 h-4"></i> VÀO PHÒNG THI / QUẢN LÝ ĐỀ
+            <i data-lucide="log-in" class="w-4 h-4"></i> VÀO PHÒNG THI / QUẢN LÝ LỚP
           </button>
         </div>
       </div>
@@ -195,16 +195,19 @@
       </button>
     </div>
 
-    <!-- Tabs chuyển đổi giữa: Nội dung 5 câu hỏi | Kho Lưu Trữ Đề Thi | Bảng điểm Học sinh -->
+    <!-- Tabs chuyển đổi giữa: Nội dung 5 câu hỏi | Kho Lưu Trữ Đề Thi | Ma trận theo dõi theo Đề | Quản lý Tài khoản HS -->
     <div class="flex flex-wrap gap-2 border-b border-slate-800 pb-2">
       <button onclick="switchTeacherTab('QUESTIONS')" id="tab-btn-questions" class="px-4 py-2 rounded-xl bg-blue-600 text-white font-bold text-xs flex items-center gap-1.5">
         <i data-lucide="book-open" class="w-4 h-4"></i> Đề Đang Phát Hành (5 Câu & 50 Test)
       </button>
-      <button onclick="switchTeacherTab('BANK')" id="tab-btn-bank" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700 font-bold text-xs flex items-center gap-1.5">
-        <i data-lucide="archive" class="w-4 h-4 text-amber-400"></i> Kho Lưu Trữ & Khôi Phục Đề Thi (<span id="bank-count-badge">0</span>)
+      <button onclick="switchTeacherTab('PROGRESS')" id="tab-btn-progress" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700 font-bold text-xs flex items-center gap-1.5">
+        <i data-lucide="bar-chart-3" class="w-4 h-4 text-emerald-400"></i> Ma Trận Theo Dõi Từng HS & Từng Đề
       </button>
-      <button onclick="switchTeacherTab('SUBMISSIONS')" id="tab-btn-submissions" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700 font-bold text-xs flex items-center gap-1.5">
-        <i data-lucide="users" class="w-4 h-4 text-emerald-400"></i> Bài Nộp & Bảng Điểm Học Sinh (<span id="submission-count-badge">0</span>)
+      <button onclick="switchTeacherTab('STUDENTS')" id="tab-btn-students" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700 font-bold text-xs flex items-center gap-1.5">
+        <i data-lucide="user-cog" class="w-4 h-4 text-sky-400"></i> Danh Sách Tài Khoản HS (<span id="student-account-count-badge">13</span>)
+      </button>
+      <button onclick="switchTeacherTab('BANK')" id="tab-btn-bank" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700 font-bold text-xs flex items-center gap-1.5">
+        <i data-lucide="archive" class="w-4 h-4 text-amber-400"></i> Kho Lưu Trữ Đề Thi (<span id="bank-count-badge">0</span>)
       </button>
     </div>
 
@@ -213,7 +216,99 @@
       <div id="teacher-questions-container" class="space-y-4"></div>
     </div>
 
-    <!-- TAB 2: KHO LƯU TRỮ & KHÔI PHỤC ĐỀ THI (EXAM BANK) -->
+    <!-- TAB 2: MA TRẬN THEO DÕI CHI TIẾT TỪNG HỌC SINH THEO TỪNG ĐỀ -->
+    <div id="teacher-tab-progress" class="hidden space-y-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+          <div>
+            <h3 class="font-black text-base text-white flex items-center gap-2">
+              <i data-lucide="bar-chart-3" class="w-5 h-5 text-emerald-400"></i> Ma Trận Theo Dõi Tiến Độ & Điểm Số Theo Từng Đề Thi
+            </h3>
+            <p class="text-xs text-slate-400 mt-0.5">Tự động cập nhật điểm cao nhất mỗi khi học sinh bấm Chấm Bài Này hoặc Nộp Toàn Bài.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="text-xs font-bold text-amber-300">Chọn Đề cần xem:</label>
+            <select id="progress-exam-selector" onchange="renderProgressMatrixTable()" class="rounded-xl bg-slate-950 border border-indigo-500/60 px-3.5 py-2 text-xs font-bold text-white min-w-[260px]"></select>
+            <button onclick="exportProgressCsv()" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold flex items-center gap-1.5">
+              <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Xuất Bảng Điểm (.csv)
+            </button>
+          </div>
+        </div>
+
+        <!-- Thống kê nhanh của đề đang chọn -->
+        <div id="progress-summary-cards" class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs"></div>
+
+        <!-- Bảng ma trận 13 HS x 5 Câu -->
+        <div class="overflow-x-auto rounded-xl border border-slate-800">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-950 border-b border-slate-800 text-slate-300 uppercase">
+                <th class="py-3 px-3 w-12 text-center">STT</th>
+                <th class="py-3 px-3">Mã HS</th>
+                <th class="py-3 px-3">Họ và tên</th>
+                <th class="py-3 px-2 text-center">Khối</th>
+                <th class="py-3 px-2 text-center">Câu 1<br><span class="text-[10px] text-slate-400">(4.0đ)</span></th>
+                <th class="py-3 px-2 text-center">Câu 2<br><span class="text-[10px] text-slate-400">(4.0đ)</span></th>
+                <th class="py-3 px-2 text-center">Câu 3<br><span class="text-[10px] text-slate-400">(4.0đ)</span></th>
+                <th class="py-3 px-2 text-center">Câu 4<br><span class="text-[10px] text-slate-400">(4.0đ)</span></th>
+                <th class="py-3 px-2 text-center">Câu 5<br><span class="text-[10px] text-slate-400">(4.0đ)</span></th>
+                <th class="py-3 px-3 text-center">Hoàn thành</th>
+                <th class="py-3 px-3 text-right">Tổng điểm</th>
+                <th class="py-3 px-3 text-center">Trạng thái</th>
+                <th class="py-3 px-3 text-center">Bài làm</th>
+              </tr>
+            </thead>
+            <tbody id="progress-matrix-tbody" class="divide-y divide-slate-800/80"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: QUẢN LÝ DANH SÁCH TÀI KHOẢN & MÃ PIN HỌC SINH -->
+    <div id="teacher-tab-students" class="hidden space-y-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+          <div>
+            <h3 class="font-black text-base text-white flex items-center gap-2">
+              <i data-lucide="user-cog" class="w-5 h-5 text-sky-400"></i> Quản Lý Danh Sách & Mã PIN Tài Khoản Học Sinh
+            </h3>
+            <p class="text-xs text-slate-400 mt-0.5">Đã nạp sẵn danh sách 13 học sinh đội tuyển. Giáo viên có thể đổi Mã PIN riêng từng em hoặc thêm học sinh mới.</p>
+          </div>
+          <button onclick="resetDefault13Students()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-amber-300">
+            Khôi phục danh sách gốc 13 HS
+          </button>
+        </div>
+
+        <!-- Form thêm học sinh mới -->
+        <div class="grid grid-cols-1 sm:grid-cols-5 gap-2.5 bg-slate-950 p-3.5 rounded-xl border border-slate-800 text-xs">
+          <input type="text" id="new-stu-id" placeholder="Mã HS (VD: HS14)" class="rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 font-mono text-white">
+          <input type="text" id="new-stu-name" placeholder="Họ và tên học sinh..." class="sm:col-span-2 rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-white">
+          <input type="text" id="new-stu-grade" placeholder="Lớp/Khối (VD: 8)" class="rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-white">
+          <button onclick="addNewStudentAccount()" class="rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-black px-3 py-2 flex items-center justify-center gap-1">
+            <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> Thêm Học Sinh
+          </button>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-slate-800">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-950 border-b border-slate-800 text-slate-400 uppercase">
+                <th class="py-2.5 px-3 text-center w-12">STT</th>
+                <th class="py-2.5 px-3">Mã Tài Khoản</th>
+                <th class="py-2.5 px-3">Họ và tên</th>
+                <th class="py-2.5 px-3 text-center">Lớp</th>
+                <th class="py-2.5 px-3">Mã PIN đăng nhập</th>
+                <th class="py-2.5 px-3 text-center">Số đề đã tham gia</th>
+                <th class="py-2.5 px-3 text-center">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="student-accounts-tbody" class="divide-y divide-slate-800/80"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: KHO LƯU TRỮ & KHÔI PHỤC ĐỀ THI (EXAM BANK) -->
     <div id="teacher-tab-bank" class="hidden space-y-4">
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
@@ -229,32 +324,6 @@
         </div>
 
         <div id="exam-bank-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-      </div>
-    </div>
-
-    <!-- TAB 3: DANH SÁCH BÀI NỘP CỦA HỌC SINH -->
-    <div id="teacher-tab-submissions" class="hidden space-y-4">
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl overflow-x-auto">
-        <div class="flex items-center justify-between mb-4">
-          <h3 class="font-extrabold text-sm text-white">Tổng Hợp Kết Quả Nộp Bài Trực Tuyến (Thang 20 điểm)</h3>
-          <button onclick="clearAllSubmissions()" class="text-xs text-rose-400 hover:underline">Xóa lịch sử bài nộp</button>
-        </div>
-        <table class="w-full text-left border-collapse text-xs">
-          <thead>
-            <tr class="border-b border-slate-800 text-slate-400 uppercase">
-              <th class="py-2.5 px-3">Học sinh / Lớp</th>
-              <th class="py-2.5 px-3">Thời gian nộp</th>
-              <th class="py-2.5 px-3 text-center">Câu 1 (4đ)</th>
-              <th class="py-2.5 px-3 text-center">Câu 2 (4đ)</th>
-              <th class="py-2.5 px-3 text-center">Câu 3 (4đ)</th>
-              <th class="py-2.5 px-3 text-center">Câu 4 (4đ)</th>
-              <th class="py-2.5 px-3 text-center">Câu 5 (4đ)</th>
-              <th class="py-2.5 px-3 text-right">Tổng điểm</th>
-              <th class="py-2.5 px-3 text-center">Chi tiết code</th>
-            </tr>
-          </thead>
-          <tbody id="submissions-table-body" class="divide-y divide-slate-800/80"></tbody>
-        </table>
       </div>
     </div>
   </main>
@@ -886,8 +955,25 @@ return String(best);`,
       ]
     };
 
-    // ==================== STATE TOÀN CỤC & KHO LƯU TRỮ ĐỀ THI ====================
-    const STORAGE_KEY_MAIN = 'thcs_hsg_tin_state_v4';
+    // ==================== DANH SÁCH 13 HỌC SINH ĐỘI TUYỂN NẠP SẴN ====================
+    const DEFAULT_13_STUDENTS = [
+      { id: 'HS01', name: 'Vũ Hải Đăng', grade: '9', pin: '1234' },
+      { id: 'HS02', name: 'Nguyễn Bảo Vinh', grade: '8', pin: '1234' },
+      { id: 'HS03', name: 'Dương Minh Quân', grade: '7', pin: '1234' },
+      { id: 'HS04', name: 'Phạm Hoàng Long', grade: '8', pin: '1234' },
+      { id: 'HS05', name: 'Hoàng Nam Hải', grade: '9', pin: '1234' },
+      { id: 'HS06', name: 'Lê Anh Quân', grade: '9', pin: '1234' },
+      { id: 'HS07', name: 'Trân Nam Phong', grade: '9', pin: '1234' },
+      { id: 'HS08', name: 'Hoàng Mạnh Hưng', grade: '9', pin: '1234' },
+      { id: 'HS09', name: 'Nguyễn Huy Vũ', grade: '9', pin: '1234' },
+      { id: 'HS10', name: 'Lê Công Lượng', grade: '8', pin: '1234' },
+      { id: 'HS11', name: 'Trần Đắc Hải', grade: '8', pin: '1234' },
+      { id: 'HS12', name: 'Phạm Đức Tuấn', grade: '9', pin: '1234' },
+      { id: 'HS13', name: 'Mai Huy Minh', grade: '8', pin: '1234' }
+    ];
+
+    // ==================== STATE TOÀN CỤC, KHO ĐỀ & TIẾN ĐỘ THEO TỪNG HS ====================
+    const STORAGE_KEY_MAIN = 'thcs_hsg_tin_state_v7';
 
     function loadInitialState() {
       let saved = null;
@@ -899,14 +985,20 @@ return String(best);`,
         if (!Array.isArray(saved.examBank)) {
           saved.examBank = [createBankEntry(saved.exam, 'Đề mặc định hệ thống')];
         }
-        if (!Array.isArray(saved.submissions)) saved.submissions = [];
+        if (!Array.isArray(saved.students) || saved.students.length === 0) {
+          saved.students = JSON.parse(JSON.stringify(DEFAULT_13_STUDENTS));
+        }
+        if (!saved.progress || typeof saved.progress !== 'object') {
+          saved.progress = {};
+        }
         return saved;
       }
 
       return {
         exam: OFFICIAL_THCS_EXAM,
         examBank: [createBankEntry(OFFICIAL_THCS_EXAM, 'Đề mẫu chuẩn THCS (10 test/câu)')],
-        submissions: []
+        students: JSON.parse(JSON.stringify(DEFAULT_13_STUDENTS)),
+        progress: {}
       };
     }
 
@@ -924,20 +1016,60 @@ return String(best);`,
     let currentSession = null;
     let activeProblemIdx = 0;
     let selectedGenOption = 'OPTION_1_BY_TOPIC';
-    let studentDrafts = JSON.parse(localStorage.getItem('thcs_hsg_student_drafts_v4')) || {};
-    let studentScores = JSON.parse(localStorage.getItem('thcs_hsg_student_scores_v4')) || [0, 0, 0, 0, 0];
+    let studentDrafts = JSON.parse(localStorage.getItem('thcs_hsg_student_drafts_v7')) || {};
     let fbDb = null;
     let examTimerSeconds = 150 * 60;
     let examTimerInterval = null;
 
+    function populateLoginStudentDropdown() {
+      const sel = document.getElementById('login-student-select');
+      if (!sel) return;
+      const list = appState.students || DEFAULT_13_STUDENTS;
+      const prevVal = sel.value;
+      sel.innerHTML = list.map((s, idx) =>
+        `<option value="${s.id}">${idx + 1}. [${s.id}] ${s.name} — Lớp ${s.grade}</option>`
+      ).join('');
+      if (prevVal && list.some(s => s.id === prevVal)) sel.value = prevVal;
+    }
+
+    function getStudentProgressRecord(examId, studentId) {
+      if (!appState.progress) appState.progress = {};
+      if (!appState.progress[examId]) appState.progress[examId] = {};
+      const rec = appState.progress[examId][studentId];
+      if (rec && Array.isArray(rec.scores)) {
+        return {
+          scores: [
+            Number(rec.scores[0] || 0),
+            Number(rec.scores[1] || 0),
+            Number(rec.scores[2] || 0),
+            Number(rec.scores[3] || 0),
+            Number(rec.scores[4] || 0)
+          ],
+          codes: Array.isArray(rec.codes) ? rec.codes : ['', '', '', '', ''],
+          langs: Array.isArray(rec.langs) ? rec.langs : ['CPP', 'CPP', 'CPP', 'CPP', 'CPP'],
+          lastUpdated: rec.lastUpdated || '',
+          submitted: Boolean(rec.submitted)
+        };
+      }
+      return {
+        scores: [0, 0, 0, 0, 0],
+        codes: ['', '', '', '', ''],
+        langs: ['CPP', 'CPP', 'CPP', 'CPP', 'CPP'],
+        lastUpdated: '',
+        submitted: false
+      };
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
       applyUrlSyncParams();
+      populateLoginStudentDropdown();
       initFirebaseSync();
       if (window.lucide) lucide.createIcons();
 
       window.addEventListener('storage', (e) => {
         if (e.key === STORAGE_KEY_MAIN && e.newValue && !fbDb) {
           appState = JSON.parse(e.newValue);
+          populateLoginStudentDropdown();
           if (currentSession?.role === 'TEACHER') renderTeacherView();
           if (currentSession?.role === 'STUDENT') renderStudentProblem(activeProblemIdx);
         }
@@ -959,11 +1091,28 @@ return String(best);`,
     function saveAppState(newState) {
       appState = newState;
       localStorage.setItem(STORAGE_KEY_MAIN, JSON.stringify(appState));
+      populateLoginStudentDropdown();
       const roomCode = (localStorage.getItem('thcs_hsg_room_code') || 'hsg_thcs_2026').trim();
       if (fbDb) {
         fbDb.ref(roomCode).set(appState).catch(err => {
           console.error('Lỗi ghi Firebase:', err);
-          alert('Cảnh báo: Không thể đẩy đề lên Firebase (Kiểm tra lại Rules .read/.write = true trên Firebase).');
+          alert('Cảnh báo: Không thể đẩy dữ liệu lên Firebase (Kiểm tra lại Rules .read/.write = true trên Firebase).');
+        });
+      }
+      if (currentSession?.role === 'TEACHER') renderTeacherView();
+      if (currentSession?.role === 'STUDENT') renderStudentProblem(activeProblemIdx);
+    }
+
+    function saveStudentProgressAtomic(examId, studentId, recordObj) {
+      if (!appState.progress) appState.progress = {};
+      if (!appState.progress[examId]) appState.progress[examId] = {};
+      appState.progress[examId][studentId] = recordObj;
+      localStorage.setItem(STORAGE_KEY_MAIN, JSON.stringify(appState));
+      const roomCode = (localStorage.getItem('thcs_hsg_room_code') || 'hsg_thcs_2026').trim();
+      if (fbDb) {
+        // Ghi trực tiếp vào nhánh riêng của từng học sinh để tránh xung đột khi nhiều em nộp cùng lúc
+        fbDb.ref(`${roomCode}/progress/${examId}/${studentId}`).set(recordObj).catch(err => {
+          console.error('Lỗi đồng bộ tiến độ học sinh:', err);
         });
       }
       if (currentSession?.role === 'TEACHER') renderTeacherView();
@@ -987,9 +1136,11 @@ return String(best);`,
             const val = snap.val();
             if (val && val.exam) {
               if (!Array.isArray(val.examBank)) val.examBank = appState.examBank || [];
-              if (!Array.isArray(val.submissions)) val.submissions = [];
+              if (!Array.isArray(val.students) || val.students.length === 0) val.students = appState.students || DEFAULT_13_STUDENTS;
+              if (!val.progress) val.progress = {};
               appState = val;
               localStorage.setItem(STORAGE_KEY_MAIN, JSON.stringify(appState));
+              populateLoginStudentDropdown();
               if (currentSession?.role === 'TEACHER') renderTeacherView();
               if (currentSession?.role === 'STUDENT') renderStudentProblem(activeProblemIdx);
             } else {
@@ -1055,8 +1206,13 @@ return String(best);`,
       document.getElementById('teacher-pin-field').classList.toggle('hidden', role !== 'TEACHER');
     }
 
-    function quickEnter(role, displayName) {
-      enterSystem({ role, name: displayName, className: role === 'STUDENT' ? 'THCS Demo' : 'Giáo viên' });
+    function quickEnterTeacher() {
+      enterSystem({ role: 'TEACHER', id: 'TEACHER', name: 'Giáo viên Bộ môn', grade: '' });
+    }
+
+    function quickEnterDemoStudent() {
+      const stu = (appState.students || DEFAULT_13_STUDENTS)[0];
+      enterSystem({ role: 'STUDENT', id: stu.id, name: `[${stu.id}] ${stu.name} (Lớp ${stu.grade})`, rawName: stu.name, grade: stu.grade });
     }
 
     function submitFormalLogin() {
@@ -1067,15 +1223,26 @@ return String(best);`,
           alert('Sai mã PIN Giáo viên! (Mặc định: gv2026)');
           return;
         }
-        enterSystem({ role: 'TEACHER', name: 'Giáo viên Bộ môn', className: '' });
+        enterSystem({ role: 'TEACHER', id: 'TEACHER', name: 'Giáo viên Bộ môn', grade: '' });
       } else {
-        const name = document.getElementById('login-student-name').value.trim();
-        const cls = document.getElementById('login-student-class').value.trim();
-        if (!name) {
-          alert('Vui lòng nhập Họ và tên học sinh!');
+        const stuId = document.getElementById('login-student-select').value;
+        const pin = document.getElementById('login-student-pin').value.trim();
+        const stu = (appState.students || DEFAULT_13_STUDENTS).find(s => s.id === stuId);
+        if (!stu) {
+          alert('Vui lòng chọn tài khoản học sinh!');
           return;
         }
-        enterSystem({ role: 'STUDENT', name: `${name}${cls ? ' - ' + cls : ''}`, className: cls });
+        if (pin !== String(stu.pin || '1234')) {
+          alert(`Sai Mã PIN của học sinh ${stu.name}! (Mặc định: 1234, hoặc hỏi Giáo viên nếu đã đổi PIN)`);
+          return;
+        }
+        enterSystem({
+          role: 'STUDENT',
+          id: stu.id,
+          name: `[${stu.id}] ${stu.name} (Lớp ${stu.grade})`,
+          rawName: stu.name,
+          grade: stu.grade
+        });
       }
     }
 
@@ -1107,27 +1274,32 @@ return String(best);`,
       document.getElementById('login-view').classList.remove('hidden');
     }
 
-    // ==================== GIAO DIỆN GIÁO VIÊN & KHO LƯU TRỮ ĐỀ THI ====================
+    // ==================== GIAO DIỆN GIÁO VIÊN, MA TRẬN TIẾN ĐỘ & KHO ĐỀ ====================
     function switchTeacherTab(tab) {
       document.getElementById('teacher-tab-questions').classList.toggle('hidden', tab !== 'QUESTIONS');
+      document.getElementById('teacher-tab-progress').classList.toggle('hidden', tab !== 'PROGRESS');
+      document.getElementById('teacher-tab-students').classList.toggle('hidden', tab !== 'STUDENTS');
       document.getElementById('teacher-tab-bank').classList.toggle('hidden', tab !== 'BANK');
-      document.getElementById('teacher-tab-submissions').classList.toggle('hidden', tab !== 'SUBMISSIONS');
 
       const activeClass = 'px-4 py-2 rounded-xl bg-blue-600 text-white font-bold text-xs flex items-center gap-1.5';
       const inactiveClass = 'px-4 py-2 rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700 font-bold text-xs flex items-center gap-1.5';
 
       document.getElementById('tab-btn-questions').className = tab === 'QUESTIONS' ? activeClass : inactiveClass;
+      document.getElementById('tab-btn-progress').className = tab === 'PROGRESS' ? activeClass : inactiveClass;
+      document.getElementById('tab-btn-students').className = tab === 'STUDENTS' ? activeClass : inactiveClass;
       document.getElementById('tab-btn-bank').className = tab === 'BANK' ? activeClass : inactiveClass;
-      document.getElementById('tab-btn-submissions').className = tab === 'SUBMISSIONS' ? activeClass : inactiveClass;
+
+      if (tab === 'PROGRESS') renderProgressMatrixTable();
+      if (tab === 'STUDENTS') renderStudentAccountsTable();
     }
 
     function renderTeacherView() {
       document.getElementById('teacher-current-exam-title').innerText = appState.exam.title;
       document.getElementById('teacher-exam-mode-badge').innerText = appState.exam.modeLabel || 'Chuẩn Ma Trận THCS (5 Câu - 20đ)';
-      const subs = appState.submissions || [];
       const bank = appState.examBank || [];
-      document.getElementById('submission-count-badge').innerText = subs.length;
+      const students = appState.students || DEFAULT_13_STUDENTS;
       document.getElementById('bank-count-badge').innerText = bank.length;
+      document.getElementById('student-account-count-badge').innerText = students.length;
 
       // 1. Render 5 câu hỏi hiện tại
       const qContainer = document.getElementById('teacher-questions-container');
@@ -1218,34 +1390,262 @@ return String(best);`,
         });
       }
 
-      // 3. Render bảng bài nộp
-      const tbody = document.getElementById('submissions-table-body');
-      tbody.innerHTML = '';
-      if (subs.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="9" class="py-6 text-center text-slate-500">Chưa có học sinh nào nộp bài.</td></tr>`;
-      } else {
-        subs.slice().reverse().forEach((s, revIdx) => {
-          const origIdx = subs.length - 1 - revIdx;
-          const sc = s.scores || [0,0,0,0,0];
-          const total = sc.reduce((a,b) => a + Number(b), 0).toFixed(2);
-          tbody.innerHTML += `
-            <tr class="hover:bg-slate-800/40">
-              <td class="py-3 px-3 font-bold text-white">${s.studentName}</td>
-              <td class="py-3 px-3 text-slate-400">${s.submittedAt}</td>
-              <td class="py-3 px-3 text-center mono text-emerald-300">${Number(sc[0]).toFixed(2)}</td>
-              <td class="py-3 px-3 text-center mono text-emerald-300">${Number(sc[1]).toFixed(2)}</td>
-              <td class="py-3 px-3 text-center mono text-emerald-300">${Number(sc[2]).toFixed(2)}</td>
-              <td class="py-3 px-3 text-center mono text-emerald-300">${Number(sc[3]).toFixed(2)}</td>
-              <td class="py-3 px-3 text-center mono text-emerald-300">${Number(sc[4]).toFixed(2)}</td>
-              <td class="py-3 px-3 text-right mono font-black text-amber-400 text-sm">${total} / 20</td>
-              <td class="py-3 px-3 text-center">
-                <button onclick="viewSubmissionDetail(${origIdx})" class="px-2.5 py-1 rounded bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-[11px]">Xem Code</button>
-              </td>
-            </tr>
-          `;
-        });
-      }
+      // 3. Cập nhật dropdown & bảng Ma trận theo dõi + Quản lý HS
+      populateProgressExamSelector();
+      renderProgressMatrixTable();
+      renderStudentAccountsTable();
       if (window.lucide) lucide.createIcons();
+    }
+
+    function getAllUniqueExamsForMatrix() {
+      const map = new Map();
+      // Đề đang phát hành luôn ở đầu
+      map.set(appState.exam.examId, appState.exam);
+      (appState.examBank || []).slice().reverse().forEach(item => {
+        if (item && item.exam && !map.has(item.exam.examId)) {
+          map.set(item.exam.examId, item.exam);
+        }
+      });
+      return Array.from(map.values());
+    }
+
+    function populateProgressExamSelector() {
+      const sel = document.getElementById('progress-exam-selector');
+      if (!sel) return;
+      const prev = sel.value;
+      const exams = getAllUniqueExamsForMatrix();
+      sel.innerHTML = exams.map(ex => {
+        const isCurrent = ex.examId === appState.exam.examId;
+        return `<option value="${ex.examId}">${isCurrent ? '● [ĐANG THI] ' : ''}${ex.title} (${ex.examId})</option>`;
+      }).join('');
+      if (prev && exams.some(e => e.examId === prev)) {
+        sel.value = prev;
+      } else {
+        sel.value = appState.exam.examId;
+      }
+    }
+
+    function renderProgressMatrixTable() {
+      const sel = document.getElementById('progress-exam-selector');
+      if (!sel) return;
+      if (sel.options.length === 0) populateProgressExamSelector();
+      const targetExamId = sel.value || appState.exam.examId;
+      const students = appState.students || DEFAULT_13_STUDENTS;
+      const examProgressMap = (appState.progress && appState.progress[targetExamId]) || {};
+
+      const tbody = document.getElementById('progress-matrix-tbody');
+      tbody.innerHTML = '';
+
+      let activeStudentCount = 0;
+      let submittedCount = 0;
+      let totalClassPoints = 0;
+      let fullAcProblemsCount = 0;
+
+      students.forEach((stu, idx) => {
+        const rec = examProgressMap[stu.id] || { scores: [0, 0, 0, 0, 0], codes: ['', '', '', '', ''], submitted: false, lastUpdated: '' };
+        const sc = [0, 1, 2, 3, 4].map(i => Number((rec.scores && rec.scores[i]) || 0));
+        const total = sc.reduce((a, b) => a + b, 0);
+        const solvedFull = sc.filter(v => v >= 3.99).length;
+        const attemptedAny = sc.some(v => v > 0) || (rec.codes || []).some(c => c && c.trim().length > 20) || rec.submitted;
+
+        if (attemptedAny) activeStudentCount++;
+        if (rec.submitted) submittedCount++;
+        totalClassPoints += total;
+        fullAcProblemsCount += solvedFull;
+
+        const cellHtml = sc.map(val => {
+          if (val >= 3.99) {
+            return `<td class="py-2.5 px-2 text-center"><span class="inline-block min-w-[46px] px-2 py-1 rounded-lg bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 font-black mono">${val.toFixed(1)}</span></td>`;
+          } else if (val > 0) {
+            return `<td class="py-2.5 px-2 text-center"><span class="inline-block min-w-[46px] px-2 py-1 rounded-lg bg-amber-500/20 border border-amber-500/50 text-amber-300 font-bold mono">${val.toFixed(1)}</span></td>`;
+          } else {
+            return `<td class="py-2.5 px-2 text-center"><span class="inline-block min-w-[46px] px-2 py-1 rounded-lg bg-slate-950 text-slate-600 mono">—</span></td>`;
+          }
+        }).join('');
+
+        let statusBadge = `<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-400 text-[11px]">Chưa làm</span>`;
+        if (rec.submitted) {
+          statusBadge = `<span class="px-2 py-0.5 rounded bg-emerald-600/30 border border-emerald-500/50 text-emerald-300 font-bold text-[11px]">Đã nộp bài</span>`;
+        } else if (attemptedAny) {
+          statusBadge = `<span class="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 text-amber-300 font-bold text-[11px]">Đang luyện</span>`;
+        }
+
+        tbody.innerHTML += `
+          <tr class="hover:bg-slate-800/40 transition">
+            <td class="py-2.5 px-3 text-center text-slate-400 font-bold">${idx + 1}</td>
+            <td class="py-2.5 px-3 font-mono font-bold text-indigo-300">${stu.id}</td>
+            <td class="py-2.5 px-3 font-bold text-white">${stu.name}</td>
+            <td class="py-2.5 px-2 text-center text-slate-300">${stu.grade}</td>
+            ${cellHtml}
+            <td class="py-2.5 px-3 text-center font-bold ${solvedFull === 5 ? 'text-emerald-400' : 'text-slate-300'}">${solvedFull}/5 bài</td>
+            <td class="py-2.5 px-3 text-right mono font-black text-amber-400 text-sm">${total.toFixed(2)}</td>
+            <td class="py-2.5 px-3 text-center">${statusBadge}</td>
+            <td class="py-2.5 px-3 text-center">
+              <button onclick="viewStudentExamCodeDetail('${targetExamId}', '${stu.id}')" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-[11px]">
+                Xem Code
+              </button>
+            </td>
+          </tr>
+        `;
+      });
+
+      const avgScore = students.length > 0 ? (totalClassPoints / students.length).toFixed(2) : '0.00';
+      document.getElementById('progress-summary-cards').innerHTML = `
+        <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
+          <span class="text-slate-400 block">Sĩ số tham gia làm đề này:</span>
+          <strong class="text-lg font-black text-emerald-400">${activeStudentCount} / ${students.length} HS</strong>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
+          <span class="text-slate-400 block">Số HS đã bấm Nộp bài:</span>
+          <strong class="text-lg font-black text-blue-400">${submittedCount} / ${students.length} HS</strong>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
+          <span class="text-slate-400 block">Tổng số lượt đạt điểm tối đa (4đ):</span>
+          <strong class="text-lg font-black text-amber-400">${fullAcProblemsCount} bài AC</strong>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
+          <span class="text-slate-400 block">Điểm trung bình toàn đội:</span>
+          <strong class="text-lg font-black text-purple-300">${avgScore} / 20.0đ</strong>
+        </div>
+      `;
+    }
+
+    function viewStudentExamCodeDetail(examId, studentId) {
+      const stu = (appState.students || DEFAULT_13_STUDENTS).find(s => s.id === studentId);
+      const targetExam = getAllUniqueExamsForMatrix().find(e => e.examId === examId) || appState.exam;
+      const rec = getStudentProgressRecord(examId, studentId);
+
+      document.getElementById('sub-modal-title').innerText = `Chi tiết bài làm: [${studentId}] ${stu?.name || studentId} — Đề: ${targetExam.title}`;
+      const body = document.getElementById('sub-modal-body');
+      body.innerHTML = `<div class="text-slate-400 mb-2">Cập nhật lần cuối: <strong class="text-white">${rec.lastUpdated || 'Chưa làm bài'}</strong></div>`;
+
+      (targetExam.problems || []).forEach((p, i) => {
+        const codeText = (rec.codes && rec.codes[i]) ? rec.codes[i] : '// Học sinh chưa lưu mã nguồn cho câu này';
+        const scoreVal = rec.scores ? rec.scores[i] : 0;
+        const langUsed = (rec.langs && rec.langs[i]) || 'CPP';
+        body.innerHTML += `
+          <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <strong class="text-amber-300">${p.title}</strong>
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-slate-800 text-blue-300 font-mono text-[11px]">Ngôn ngữ: ${langUsed}</span>
+                <span class="px-2 py-0.5 rounded ${scoreVal >= 3.99 ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'} font-bold">
+                  Điểm: ${Number(scoreVal).toFixed(2)} / 4.00
+                </span>
+              </div>
+            </div>
+            <pre class="p-3 rounded-lg bg-slate-900 text-emerald-300 mono text-[11px] overflow-x-auto">${codeText.replace(/</g, '&lt;')}</pre>
+          </div>
+        `;
+      });
+      document.getElementById('submission-detail-modal').classList.remove('hidden');
+    }
+
+    function exportProgressCsv() {
+      const sel = document.getElementById('progress-exam-selector');
+      const targetExamId = sel?.value || appState.exam.examId;
+      const targetExam = getAllUniqueExamsForMatrix().find(e => e.examId === targetExamId) || appState.exam;
+      const students = appState.students || DEFAULT_13_STUDENTS;
+      const examProgressMap = (appState.progress && appState.progress[targetExamId]) || {};
+
+      let csv = '\uFEFFSTT,Ma HS,Ho va ten,Khoi,Cau 1,Cau 2,Cau 3,Cau 4,Cau 5,So bai hoan thanh,Tong diem,Trang thai\n';
+      students.forEach((stu, idx) => {
+        const rec = examProgressMap[stu.id] || { scores: [0,0,0,0,0], submitted: false };
+        const sc = [0,1,2,3,4].map(i => Number((rec.scores && rec.scores[i]) || 0));
+        const total = sc.reduce((a,b) => a+b, 0).toFixed(2);
+        const solved = sc.filter(v => v >= 3.99).length;
+        const st = rec.submitted ? 'Da nop bai' : (sc.some(v => v > 0) ? 'Dang luyen' : 'Chua lam');
+        csv += `${idx+1},${stu.id},"${stu.name}",${stu.grade},${sc[0].toFixed(2)},${sc[1].toFixed(2)},${sc[2].toFixed(2)},${sc[3].toFixed(2)},${sc[4].toFixed(2)},${solved}/5,${total},${st}\n`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `Bang_Diem_${targetExamId}.csv`;
+      a.click();
+    }
+
+    function renderStudentAccountsTable() {
+      const tbody = document.getElementById('student-accounts-tbody');
+      if (!tbody) return;
+      const students = appState.students || DEFAULT_13_STUDENTS;
+      const allProgress = appState.progress || {};
+      tbody.innerHTML = '';
+
+      students.forEach((stu, idx) => {
+        let examsParticipated = 0;
+        Object.values(allProgress).forEach(examMap => {
+          const rec = examMap?.[stu.id];
+          if (rec && (rec.submitted || (rec.scores || []).some(v => Number(v) > 0))) {
+            examsParticipated++;
+          }
+        });
+
+        tbody.innerHTML += `
+          <tr class="hover:bg-slate-800/40">
+            <td class="py-2.5 px-3 text-center text-slate-400 font-bold">${idx + 1}</td>
+            <td class="py-2.5 px-3 font-mono font-bold text-indigo-300">${stu.id}</td>
+            <td class="py-2.5 px-3 font-bold text-white">${stu.name}</td>
+            <td class="py-2.5 px-3 text-center text-slate-300">${stu.grade}</td>
+            <td class="py-2.5 px-3">
+              <div class="flex items-center gap-1.5">
+                <input type="text" value="${stu.pin || '1234'}" onchange="updateStudentPin('${stu.id}', this.value)"
+                  class="w-24 rounded bg-slate-950 border border-slate-700 px-2 py-1 font-mono text-amber-300 text-xs">
+              </div>
+            </td>
+            <td class="py-2.5 px-3 text-center text-emerald-300 font-bold">${examsParticipated} đề</td>
+            <td class="py-2.5 px-3 text-center">
+              <button onclick="removeStudentAccount('${stu.id}')" class="px-2.5 py-1 rounded bg-rose-950/60 hover:bg-rose-800 text-rose-300 text-[11px] font-bold">Xóa</button>
+            </td>
+          </tr>
+        `;
+      });
+    }
+
+    function updateStudentPin(stuId, newPin) {
+      const cleanPin = String(newPin || '').trim();
+      if (!cleanPin) return;
+      const next = JSON.parse(JSON.stringify(appState));
+      const target = (next.students || []).find(s => s.id === stuId);
+      if (target) {
+        target.pin = cleanPin;
+        saveAppState(next);
+      }
+    }
+
+    function addNewStudentAccount() {
+      const id = document.getElementById('new-stu-id').value.trim().toUpperCase();
+      const name = document.getElementById('new-stu-name').value.trim();
+      const grade = document.getElementById('new-stu-grade').value.trim() || '9';
+      if (!id || !name) {
+        alert('Vui lòng nhập đầy đủ Mã HS và Họ tên học sinh!');
+        return;
+      }
+      const next = JSON.parse(JSON.stringify(appState));
+      if (!Array.isArray(next.students)) next.students = [];
+      if (next.students.some(s => s.id === id)) {
+        alert(`Mã học sinh "${id}" đã tồn tại!`);
+        return;
+      }
+      next.students.push({ id, name, grade, pin: '1234' });
+      saveAppState(next);
+      document.getElementById('new-stu-id').value = '';
+      document.getElementById('new-stu-name').value = '';
+      document.getElementById('new-stu-grade').value = '';
+      alert(`✅ Đã thêm học sinh [${id}] ${name} (Mã PIN mặc định: 1234)`);
+    }
+
+    function removeStudentAccount(stuId) {
+      if (!confirm(`Xóa tài khoản học sinh ${stuId} khỏi danh sách?`)) return;
+      const next = JSON.parse(JSON.stringify(appState));
+      next.students = (next.students || []).filter(s => s.id !== stuId);
+      saveAppState(next);
+    }
+
+    function resetDefault13Students() {
+      if (!confirm('Khôi phục danh sách gốc 13 học sinh đội tuyển (HS01 → HS13)?')) return;
+      const next = JSON.parse(JSON.stringify(appState));
+      next.students = JSON.parse(JSON.stringify(DEFAULT_13_STUDENTS));
+      saveAppState(next);
     }
 
     function saveCurrentExamToBankManual() {
@@ -1348,34 +1748,7 @@ return String(best);`,
       event.target.value = '';
     }
 
-    function viewSubmissionDetail(idx) {
-      const s = appState.submissions[idx];
-      if (!s) return;
-      document.getElementById('sub-modal-title').innerText = `Bài làm của: ${s.studentName} (Nộp lúc ${s.submittedAt})`;
-      const body = document.getElementById('sub-modal-body');
-      body.innerHTML = '';
-      appState.exam.problems.forEach((p, i) => {
-        const codeText = (s.codes && s.codes[i]) ? s.codes[i] : '// Học sinh bỏ trống câu này';
-        const scoreVal = s.scores ? s.scores[i] : 0;
-        body.innerHTML += `
-          <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
-            <div class="flex items-center justify-between">
-              <strong class="text-amber-300">${p.title}</strong>
-              <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">Điểm: ${Number(scoreVal).toFixed(2)} / 4.00</span>
-            </div>
-            <pre class="p-3 rounded-lg bg-slate-900 text-emerald-300 mono text-[11px] overflow-x-auto">${codeText.replace(/</g, '&lt;')}</pre>
-          </div>
-        `;
-      });
-      document.getElementById('submission-detail-modal').classList.remove('hidden');
-    }
 
-    function clearAllSubmissions() {
-      if (!confirm('Xóa toàn bộ lịch sử bài nộp của học sinh?')) return;
-      const next = JSON.parse(JSON.stringify(appState));
-      next.submissions = [];
-      saveAppState(next);
-    }
 
     function loadOfficialSampleExam() {
       const next = JSON.parse(JSON.stringify(appState));
@@ -1928,17 +2301,20 @@ function solve(input) {
       const problems = appState.exam.problems;
       const prob = problems[idx];
       const testCount = prob.tests?.length || 10;
+      const stuId = currentSession?.id || 'HS01';
+      const curRec = getStudentProgressRecord(appState.exam.examId, stuId);
+      const curScores = curRec.scores;
 
       const tabsContainer = document.getElementById('student-problem-tabs');
       tabsContainer.innerHTML = '';
       problems.forEach((p, i) => {
-        const sc = studentScores[i] || 0;
+        const sc = curScores[i] || 0;
         const isActive = i === idx;
         tabsContainer.innerHTML += `
           <button onclick="renderStudentProblem(${i})" class="px-3.5 py-2 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 ${
             isActive
               ? 'bg-blue-600 text-white shadow-lg ring-2 ring-blue-300'
-              : (sc > 0 ? 'bg-emerald-950 border border-emerald-600 text-emerald-300' : 'bg-slate-800 text-slate-300 hover:bg-slate-700')
+              : (sc >= 3.99 ? 'bg-emerald-950 border border-emerald-600 text-emerald-300' : (sc > 0 ? 'bg-amber-950/70 border border-amber-500/60 text-amber-300' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'))
           }">
             <span>Câu ${p.id}</span>
             <span class="px-1.5 py-0.5 rounded bg-black/30 mono text-[10px]">${sc.toFixed(1)}/4đ</span>
@@ -1974,20 +2350,21 @@ function solve(input) {
       constBox.innerHTML = (prob.constraints || []).map(c => `<p>• ${c}</p>`).join('');
 
       const lang = document.getElementById('student-lang-select').value;
-      const draftKey = `${appState.exam.examId}_p${idx}_${lang}`;
-      const savedCode = studentDrafts[draftKey] || getCodeTemplate(lang, prob);
+      const draftKey = `${stuId}_${appState.exam.examId}_p${idx}_${lang}`;
+      const savedCode = studentDrafts[draftKey] || (curRec.langs?.[idx] === lang && curRec.codes?.[idx] ? curRec.codes[idx] : getCodeTemplate(lang, prob));
       document.getElementById('student-code-textarea').value = savedCode;
-      document.getElementById('current-problem-score-badge').innerText = `Điểm câu này: ${(studentScores[idx] || 0).toFixed(2)} / 4.00 đ`;
+      document.getElementById('current-problem-score-badge').innerText = `Điểm câu này: ${(curScores[idx] || 0).toFixed(2)} / 4.00 đ`;
       if (window.lucide) lucide.createIcons();
     }
 
     function onLanguageChange() { renderStudentProblem(activeProblemIdx); }
 
     function saveCurrentDraftCode() {
+      const stuId = currentSession?.id || 'HS01';
       const lang = document.getElementById('student-lang-select').value;
-      const draftKey = `${appState.exam.examId}_p${activeProblemIdx}_${lang}`;
+      const draftKey = `${stuId}_${appState.exam.examId}_p${activeProblemIdx}_${lang}`;
       studentDrafts[draftKey] = document.getElementById('student-code-textarea').value;
-      localStorage.setItem('thcs_hsg_student_drafts_v4', JSON.stringify(studentDrafts));
+      localStorage.setItem('thcs_hsg_student_drafts_v7', JSON.stringify(studentDrafts));
     }
 
     function resetCurrentCodeTemplate() {
@@ -2080,13 +2457,29 @@ Trả về JSON thuần theo mẫu:
       const passedCount = results.filter(r => r.passed).length;
       const pointPerTest = tests.length > 0 ? (4.0 / tests.length) : 0.4;
       const earnedScore = passedCount * pointPerTest;
-      studentScores[activeProblemIdx] = earnedScore;
-      localStorage.setItem('thcs_hsg_student_scores_v4', JSON.stringify(studentScores));
+
+      const stuId = currentSession?.id || 'HS01';
+      const examId = appState.exam.examId;
+      const lang = document.getElementById('student-lang-select').value;
+      const code = document.getElementById('student-code-textarea').value;
+      const rec = getStudentProgressRecord(examId, stuId);
+
+      // Giữ điểm cao nhất cho câu này và cập nhật code mới nhất
+      if (earnedScore >= rec.scores[activeProblemIdx]) {
+        rec.scores[activeProblemIdx] = earnedScore;
+        rec.codes[activeProblemIdx] = code;
+        rec.langs[activeProblemIdx] = lang;
+      } else if (!rec.codes[activeProblemIdx]) {
+        rec.codes[activeProblemIdx] = code;
+        rec.langs[activeProblemIdx] = lang;
+      }
+      rec.lastUpdated = new Date().toLocaleTimeString('vi-VN') + ' ' + new Date().toLocaleDateString('vi-VN');
+      saveStudentProgressAtomic(examId, stuId, rec);
 
       const consoleBox = document.getElementById('test-results-console');
       consoleBox.innerHTML = `
         <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-between">
-          <span class="font-bold text-white">Đã chấm xong ${tests.length} Test: Đúng <strong class="text-emerald-400">${passedCount}/${tests.length}</strong> test</span>
+          <span class="font-bold text-white">Đã chấm xong ${tests.length} Test: Đúng <strong class="text-emerald-400">${passedCount}/${tests.length}</strong> test (Đã lưu tiến độ về GV)</span>
           <span class="font-black text-amber-400">Đạt: ${earnedScore.toFixed(2)} / 4.00 điểm</span>
         </div>
       `;
@@ -2103,28 +2496,28 @@ Trả về JSON thuần theo mẫu:
     }
 
     function submitEntireExam() {
-      const total = studentScores.reduce((a, b) => a + Number(b), 0);
-      if (!confirm(`Xác nhận nộp toàn bộ 5 bài thi lên hệ thống Giáo viên?\nTổng điểm hiện tại của bạn: ${total.toFixed(2)} / 20.00 điểm.`)) {
+      const stuId = currentSession?.id || 'HS01';
+      const examId = appState.exam.examId;
+      const rec = getStudentProgressRecord(examId, stuId);
+      const total = rec.scores.reduce((a, b) => a + Number(b), 0);
+
+      if (!confirm(`Xác nhận nộp toàn bộ 5 bài thi của tài khoản [${stuId}] lên hệ thống Giáo viên?\nTổng điểm hiện tại của bạn: ${total.toFixed(2)} / 20.00 điểm.`)) {
         return;
       }
 
       const lang = document.getElementById('student-lang-select').value;
-      const codes = appState.exam.problems.map((_, i) => {
-        const draftKey = `${appState.exam.examId}_p${i}_${lang}`;
-        return studentDrafts[draftKey] || '';
+      appState.exam.problems.forEach((_, i) => {
+        const draftKey = `${stuId}_${examId}_p${i}_${lang}`;
+        if (studentDrafts[draftKey]) {
+          rec.codes[i] = studentDrafts[draftKey];
+          rec.langs[i] = lang;
+        }
       });
+      rec.submitted = true;
+      rec.lastUpdated = new Date().toLocaleTimeString('vi-VN') + ' ' + new Date().toLocaleDateString('vi-VN');
 
-      const next = JSON.parse(JSON.stringify(appState));
-      if (!next.submissions) next.submissions = [];
-      next.submissions.push({
-        studentName: currentSession?.name || 'Học sinh ẩn danh',
-        submittedAt: new Date().toLocaleTimeString('vi-VN') + ' ' + new Date().toLocaleDateString('vi-VN'),
-        scores: [...studentScores],
-        codes
-      });
-
-      saveAppState(next);
-      alert(`🎉 Đã nộp bài thành công!\nTổng điểm của bạn: ${total.toFixed(2)} / 20.00 điểm. Giáo viên đã nhận được bài làm và mã nguồn của bạn.`);
+      saveStudentProgressAtomic(examId, stuId, rec);
+      alert(`🎉 Đã nộp bài thành công cho tài khoản [${stuId}]!\nTổng điểm của bạn: ${total.toFixed(2)} / 20.00 điểm. Giáo viên đã nhận được đầy đủ điểm số và mã nguồn từng câu.`);
     }
 
     function startStudentTimer() {
