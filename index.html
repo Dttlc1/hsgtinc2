@@ -979,7 +979,9 @@ return String(best);`,
 
       if (fbUrl && fbUrl.startsWith('https://')) {
         try {
-          if (!firebase.apps.length) firebase.initializeApp({ databaseURL: fbUrl });
+          const cleanUrl = fbUrl.replace(/\/+$/, '');
+          const projId = cleanUrl.replace('https://', '').split('-default-rtdb')[0].split('.')[0];
+          if (!firebase.apps.length) firebase.initializeApp({ databaseURL: cleanUrl, projectId: projId });
           fbDb = firebase.database();
           fbDb.ref(roomCode).on('value', (snap) => {
             const val = snap.val();
@@ -1018,7 +1020,8 @@ return String(best);`,
         return;
       }
       const baseUrl = window.location.origin + window.location.pathname;
-      const shareUrl = `${baseUrl}?fb=${encodeURIComponent(fbUrl)}&room=${encodeURIComponent(roomCode)}`;
+      const cleanFbUrl = fbUrl.replace(/\/+$/, '');
+      const shareUrl = `${baseUrl}?fb=${encodeURIComponent(cleanFbUrl)}&room=${encodeURIComponent(roomCode)}`;
       navigator.clipboard?.writeText(shareUrl);
       prompt('Đã sao chép Link Phòng Thi đồng bộ từ xa! Gửi đường link này cho học sinh:', shareUrl);
     }
