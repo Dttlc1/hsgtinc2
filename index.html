@@ -1566,32 +1566,81 @@ return String(best);`,
       prob.tests = validTests.slice(0, 20);
     }
 
-    function buildStructureInstructionForOption() {
+    function safeParseGeminiJson(rawText) {
+      if (!rawText) throw new Error('Phản hồi từ AI rỗng.');
+      let cleaned = String(rawText).trim();
+      // Loại bỏ thẻ ```json ... ``` nếu có
+      cleaned = cleaned.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+      const firstBrace = cleaned.indexOf('{');
+      const lastBrace = cleaned.lastIndexOf('}');
+      if (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace) {
+        cleaned = cleaned.slice(firstBrace, lastBrace + 1);
+      }
+      // Thử parse trực tiếp trước
+      try {
+        return JSON.parse(cleaned);
+      } catch (e1) {
+        // Vá các ký tự xuống dòng thô hoặc tab bên trong chuỗi JSON
+        let fixed = '';
+        let inString = false;
+        let escaped = false;
+        for (let i = 0; i < cleaned.length; i++) {
+          const ch = cleaned[i];
+          if (escaped) {
+            fixed += ch;
+            escaped = false;
+            continue;
+          }
+          if (ch === '\\') {
+            fixed += ch;
+            escaped = true;
+            continue;
+          }
+          if (ch === '"') {
+            inString = !inString;
+            fixed += ch;
+            continue;
+          }
+          if (inString) {
+            if (ch === '\n') { fixed += '\\n'; continue; }
+            if (ch === '\r') { continue; }
+            if (ch === '\t') { fixed += '\\t'; continue; }
+          }
+          fixed += ch;
+        }
+        // Loại bỏ dấu phẩy thừa trước ] hoặc }
+        fixed = fixed.replace(/,\s*([}\]])/g, '$1');
+        return JSON.parse(fixed);
+      }
+    }
+
+    function getSlotsPlanForOption() {
       if (selectedGenOption === 'OPTION_2_FULL_MATRIX') {
         return {
           modeLabel: 'Option 2: Đề Trọn Gói Chuẩn Ma Trận THCS (5 Câu - 20đ)',
-          instruction: `CHẾ ĐỘ SINH ĐỀ TRỌN GÓI CHUẨN MA TRẬN THCS (Tổng 20 điểm = 5 câu × 4,0 điểm):
-- Câu 1 (4,0 điểm | cognitiveLevel: "Biết: 100%" | topic: "Cấu trúc rẽ nhánh & lặp"): Sử dụng cấu trúc rẽ nhánh và cấu trúc lặp giải quyết bài toán cơ bản.
-- Câu 2 (4,0 điểm | cognitiveLevel: "Hiểu: 70% • Vận dụng: 30%" | topic: "Xâu kí tự"): Chuẩn hóa, nén, giải nén, đếm từ, đếm kí tự, cắt từ, kiểm tra xâu đối xứng, chuyển số sang xâu/xâu sang số, mã hóa hoặc so sánh xâu.
-- Câu 3 (4,0 điểm | cognitiveLevel: "Hiểu: 40% • Vận dụng: 60%" | topic: "Số học"): Kiểm tra tính nguyên tố, chia hết, phép chia có dư, số chính phương, đếm ước, UCLN/BCNN, số bậc thang, tổng các chữ số hoặc tính chất số học tự định nghĩa.
-- Câu 4 (4,0 điểm | cognitiveLevel: "Hiểu: 20% • Vận dụng: 80%" | topic: "Xử lý trên mảng một chiều"): Duyệt mảng, tính tổng, max/min, sắp xếp, tìm kiếm nhị phân, sàng nguyên tố, đếm phần tử đặc biệt, bài toán dãy con.
-- Câu 5 (4,0 điểm | cognitiveLevel: "Hiểu: 20% • Vận dụng: 80%" | topic: "Kỹ thuật giải bài toán mở rộng"): Hai con trỏ, tham lam, cộng dồn, đếm phân phối, quy hoạch động cơ bản (dãy con, chia kẹo, balo đơn giản) hoặc quay lui (tổ hợp, hoán vị).`
+          slots: [
+            { id: 1, topic: 'Cấu trúc rẽ nhánh & lặp', cognitiveLevel: 'Biết: 100%', detail: 'Sử dụng cấu trúc rẽ nhánh và cấu trúc lặp giải quyết bài toán cơ bản.' },
+            { id: 2, topic: 'Xâu kí tự', cognitiveLevel: 'Hiểu: 70% • Vận dụng: 30%', detail: 'Chuẩn hóa, nén, giải nén, đếm từ, đếm kí tự, cắt từ, kiểm tra xâu đối xứng, chuyển số sang xâu/xâu sang số, mã hóa hoặc so sánh xâu.' },
+            { id: 3, topic: 'Số học', cognitiveLevel: 'Hiểu: 40% • Vận dụng: 60%', detail: 'Kiểm tra tính nguyên tố, chia hết, phép chia có dư, số chính phương, đếm ước, UCLN/BCNN, số bậc thang, tổng các chữ số hoặc tính chất số học tự định nghĩa.' },
+            { id: 4, topic: 'Xử lý trên mảng một chiều', cognitiveLevel: 'Hiểu: 20% • Vận dụng: 80%', detail: 'Duyệt mảng, tính tổng, max/min, sắp xếp, tìm kiếm nhị phân, sàng nguyên tố, đếm phần tử đặc biệt, bài toán dãy con.' },
+            { id: 5, topic: 'Kỹ thuật giải bài toán mở rộng', cognitiveLevel: 'Hiểu: 20% • Vận dụng: 80%', detail: 'Hai con trỏ, tham lam, cộng dồn, đếm phân phối, quy hoạch động cơ bản (dãy con, chia kẹo, balo đơn giản) hoặc quay lui (tổ hợp, hoán vị).' }
+          ]
         };
       } else {
         const submode = document.getElementById('opt1-submode').value;
         if (submode === 'SINGLE_TOPIC') {
           const topicSelectEl = document.getElementById('opt1-topic-select');
           const topicLabel = topicSelectEl.options[topicSelectEl.selectedIndex].text;
+          const shortTopic = topicLabel.split(':')[1]?.trim() || topicLabel;
           return {
             modeLabel: `Option 1: Luyện Chuyên Đề (${topicLabel.split(':')[0]})`,
-            instruction: `CHẾ ĐỘ SINH 5 CÂU THEO CÙNG MỘT DẠNG BÀI / CHUYÊN ĐỀ (Tổng 20 điểm = 5 câu × 4,0 điểm):
-Chuyên đề bắt buộc cho cả 5 câu: "${topicLabel}".
-Hãy tạo 5 bài toán thuộc đúng chuyên đề trên với độ khó phân hóa tăng dần rõ rệt từ Câu 1 đến Câu 5:
-- Câu 1 (4,0 điểm | cognitiveLevel: "Biết: 100%"): Mức độ nhận biết cơ bản nhất của chuyên đề.
-- Câu 2 (4,0 điểm | cognitiveLevel: "Hiểu: 70% • Vận dụng: 30%"): Mức độ thông hiểu, xử lý trường hợp cơ bản.
-- Câu 3 (4,0 điểm | cognitiveLevel: "Hiểu: 40% • Vận dụng: 60%"): Mức độ vận dụng trung bình, cần tối ưu vòng lặp.
-- Câu 4 (4,0 điểm | cognitiveLevel: "Hiểu: 20% • Vận dụng: 80%"): Mức độ vận dụng cao hơn với ràng buộc dữ liệu lớn N <= 10^5.
-- Câu 5 (4,0 điểm | cognitiveLevel: "Vận dụng: 100%"): Bài toán phân loại học sinh giỏi xuất sắc của chuyên đề này.`
+            slots: [
+              { id: 1, topic: shortTopic, cognitiveLevel: 'Biết: 100%', detail: `Mức độ nhận biết cơ bản nhất thuộc chuyên đề: ${topicLabel}.` },
+              { id: 2, topic: shortTopic, cognitiveLevel: 'Hiểu: 70% • Vận dụng: 30%', detail: `Mức độ thông hiểu, xử lý trường hợp cơ bản thuộc chuyên đề: ${topicLabel}.` },
+              { id: 3, topic: shortTopic, cognitiveLevel: 'Hiểu: 40% • Vận dụng: 60%', detail: `Mức độ vận dụng trung bình, cần tối ưu vòng lặp thuộc chuyên đề: ${topicLabel}.` },
+              { id: 4, topic: shortTopic, cognitiveLevel: 'Hiểu: 20% • Vận dụng: 80%', detail: `Mức độ vận dụng cao hơn với ràng buộc dữ liệu lớn N <= 10^5 thuộc chuyên đề: ${topicLabel}.` },
+              { id: 5, topic: shortTopic, cognitiveLevel: 'Vận dụng: 100%', detail: `Bài toán phân loại học sinh giỏi xuất sắc thuộc chuyên đề: ${topicLabel}.` }
+            ]
           };
         } else {
           const q1 = document.getElementById('slot-q1').value;
@@ -1601,15 +1650,100 @@ Hãy tạo 5 bài toán thuộc đúng chuyên đề trên với độ khó phâ
           const q5 = document.getElementById('slot-q5').value;
           return {
             modeLabel: 'Option 1: Tùy Chọn Dạng Bài Từng Câu (5 Câu - 20đ)',
-            instruction: `CHẾ ĐỘ TÙY CHỌN DẠNG BÀI RIÊNG CHO TỪNG CÂU (Tổng 20 điểm = 5 câu × 4,0 điểm):
-- Câu 1 (4,0 điểm | cognitiveLevel: "Biết: 100%" | topic: "${q1}"): Mức độ cơ bản (Biết).
-- Câu 2 (4,0 điểm | cognitiveLevel: "Hiểu: 70% • Vận dụng: 30%" | topic: "${q2}"): Mức độ Hiểu & Vận dụng nhẹ.
-- Câu 3 (4,0 điểm | cognitiveLevel: "Hiểu: 40% • Vận dụng: 60%" | topic: "${q3}"): Mức độ Hiểu & Vận dụng.
-- Câu 4 (4,0 điểm | cognitiveLevel: "Hiểu: 20% • Vận dụng: 80%" | topic: "${q4}"): Mức độ Vận dụng.
-- Câu 5 (4,0 điểm | cognitiveLevel: "Hiểu: 20% • Vận dụng: 80%" | topic: "${q5}"): Mức độ Vận dụng phân loại HSG.`
+            slots: [
+              { id: 1, topic: q1, cognitiveLevel: 'Biết: 100%', detail: `Bài toán mức độ nhận biết cơ bản về chủ đề ${q1}.` },
+              { id: 2, topic: q2, cognitiveLevel: 'Hiểu: 70% • Vận dụng: 30%', detail: `Bài toán mức độ thông hiểu & vận dụng nhẹ về chủ đề ${q2}.` },
+              { id: 3, topic: q3, cognitiveLevel: 'Hiểu: 40% • Vận dụng: 60%', detail: `Bài toán mức độ thông hiểu & vận dụng về chủ đề ${q3}.` },
+              { id: 4, topic: q4, cognitiveLevel: 'Hiểu: 20% • Vận dụng: 80%', detail: `Bài toán mức độ vận dụng về chủ đề ${q4} (ràng buộc dữ liệu lớn).` },
+              { id: 5, topic: q5, cognitiveLevel: 'Hiểu: 20% • Vận dụng: 80%', detail: `Bài toán phân loại học sinh giỏi về chủ đề ${q5}.` }
+            ]
           };
         }
       }
+    }
+
+    async function generateSingleSlotProblemWithRetry(apiKey, slot, theme, diff, existingTitles = [], onStatus = null) {
+      const diffText = diff === 'THCS_FOUNDATION'
+        ? 'Nền tảng ôn luyện cơ bản cho HSG THCS'
+        : 'Chuẩn đề thi HSG Tin học THCS cấp Huyện/Tỉnh';
+
+      const avoidClause = existingTitles.length > 0
+        ? `\nLƯU Ý TRÁNH TRÙNG LẶP: Không tạo bài toán trùng ý tưởng hoặc trùng tên với các câu đã có trong đề: ${existingTitles.join(' | ')}.`
+        : '';
+
+      const promptText = `Bạn là chuyên gia ra đề thi Học sinh giỏi môn Tin học cấp THCS.
+Hãy biên soạn ĐÚNG 01 BÀI TOÁN LẬP TRÌNH cho Câu ${slot.id} (4,0 điểm) với các thông số sau:
+- Chủ đề bắt buộc: "${slot.topic}"
+- Mức độ nhận thức: "${slot.cognitiveLevel}"
+- Yêu cầu chuyên môn: ${slot.detail}
+- Bối cảnh gợi ý: "${theme}"
+- Mức độ chung: ${diffText}${avoidClause}
+
+QUY ĐỊNH BẮT BUỘC:
+1. Nhập xuất chuẩn bàn phím/màn hình (stdin/stdout), tuyệt đối KHÔNG dùng tệp (freopen).
+2. Mảng "tests" phải có ĐÚNG 20 TEST CASE (mỗi test 0,20 điểm):
+   - Test #1 - #3: Các test ví dụ trong đề bài và trường hợp nhỏ.
+   - Test #4 - #9: Các trường hợp biên đặc biệt nhất (N = 1, N = 2, A = B, K = 0, kết quả bằng 0 hoặc -1, phần tử bằng nhau, tăng/giảm ngặt, số nguyên tố lớn...).
+   - Test #10 - #15: Các test ngẫu nhiên đa dạng giá trị thuộc Subtask 1.
+   - Test #16 - #20: Các test LỚN chạm trần giới hạn tối đa của Subtask cuối (chạm mốc 10^9, 10^12, 10^14 để bẫy tràn số 32-bit int; mảng/xâu kích thước lớn) tuân thủ 100% ràng buộc đề bài.
+3. Trong "referenceJs" và "testGeneratorJs": viết mã JavaScript ngắn gọn, sạch sẽ, không chứa chú thích thừa, dùng BigInt khi cần thiết.
+
+Trả về DUY NHẤT 1 đối tượng JSON thuần (không bọc markdown):
+{
+  "id": ${slot.id},
+  "fileCode": "CAU${slot.id}",
+  "topic": "${slot.topic}",
+  "cognitiveLevel": "${slot.cognitiveLevel}",
+  "points": 4.0,
+  "title": "Câu ${slot.id}. (4,0 điểm) Tên bài toán",
+  "statement": "Đề bài tiếng Việt rõ ràng, dùng thẻ <b> in đậm biến...",
+  "inputDesc": "Mô tả dữ liệu vào từ bàn phím (stdin) và giới hạn ràng buộc...",
+  "outputDesc": "Mô tả kết quả ghi ra màn hình (stdout)...",
+  "examples": [
+    { "input": "...", "output": "...", "explain": "Giải thích ví dụ..." }
+  ],
+  "constraints": ["Subtask 1 (...% số test): ...", "Subtask 2 (...% số test): ..."],
+  "referenceJs": "const toks = input.trim().split(/\\s+/); ... return String(ans);",
+  "testGeneratorJs": "const arr = []; ... return arr;",
+  "tests": [
+    { "input": "...", "output": "..." }
+  ]
+}`;
+
+      let lastErr = null;
+      let usedModelFinal = '';
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        try {
+          if (onStatus) {
+            onStatus(`Đang biên soạn <strong>Câu ${slot.id}/5</strong> (${slot.topic}) — Lần thử ${attempt}/3...`);
+          }
+          const { text: rawJsonText, usedModel } = await callGeminiWithSmartFallback(
+            apiKey,
+            promptText,
+            0.65 + (attempt - 1) * 0.1,
+            (msg) => {
+              if (onStatus) onStatus(`<strong>Câu ${slot.id}/5 (${slot.topic}):</strong> ${msg}`);
+            }
+          );
+          usedModelFinal = usedModel;
+          const prob = safeParseGeminiJson(rawJsonText);
+          if (!prob || !prob.title || !prob.statement || !Array.isArray(prob.tests) || prob.tests.length < 5) {
+            throw new Error('Dữ liệu câu hỏi trả về chưa đầy đủ cấu trúc.');
+          }
+          prob.id = slot.id;
+          prob.fileCode = `CAU${slot.id}`;
+          prob.points = 4.0;
+          ensureTwentyVerifiedTests(prob);
+          if (prob.tests.length < 5) {
+            throw new Error('Không đủ test case hợp lệ sau khi kiểm chứng.');
+          }
+          return { prob, usedModel: usedModelFinal };
+        } catch (err) {
+          lastErr = err;
+          console.warn(`Lỗi sinh Câu ${slot.id} (lần ${attempt}):`, err);
+        }
+      }
+      throw new Error(`Lỗi tại Câu ${slot.id} (${slot.topic}): ${lastErr?.message || 'Không xác định'}`);
     }
 
     async function generateExamWithGemini() {
@@ -1623,87 +1757,57 @@ Hãy tạo 5 bài toán thuộc đúng chuyên đề trên với độ khó phâ
       const diff = document.getElementById('gemini-difficulty-select').value;
       const loadingBar = document.getElementById('gemini-loading-bar');
       const btn = document.getElementById('btn-trigger-gemini');
-      const { modeLabel, instruction } = buildStructureInstructionForOption();
+      const { modeLabel, slots } = getSlotsPlanForOption();
 
       loadingBar.classList.remove('hidden');
       btn.disabled = true;
-
-      const promptText = `Bạn là chuyên gia ra đề thi Học sinh giỏi môn Tin học cấp THCS.
-Hãy tạo một đề thi hoàn chỉnh gồm ĐÚNG 5 CÂU HỎI lập trình (mỗi câu 4,0 điểm, tổng 20 điểm) với chủ đề bối cảnh: "${theme}" và mức độ: "${diff === 'THCS_FOUNDATION' ? 'Nền tảng ôn luyện cơ bản cho HSG THCS' : 'Chuẩn đề thi HSG Tin học THCS cấp Huyện/Tỉnh'}".
-
-QUY ĐỊNH BẮT BUỘC VỀ HÌNH THỨC THI THCS & SINH TEST:
-1. Không sử dụng vào ra bằng tệp (freopen / file). Toàn bộ dữ liệu vào đọc từ bàn phím (stdin) và kết quả ghi ra màn hình (stdout).
-2. MỖI CÂU PHẢI CÓ ĐÚNG 20 TEST CASE trong mảng "tests" (tổng 100 test cho 5 câu, mỗi test 0,20 điểm):
-   - Test #1 - #3: Các test ví dụ trong đề bài và các trường hợp nhỏ cơ bản.
-   - Test #4 - #9: Các trường hợp biên đặc biệt nhất của đề bài (ví dụ: N = 1, N = 2, A = B, K = 0, kết quả bằng 0, không tồn tại đáp án trả về -1/NO, tất cả phần tử bằng nhau, dãy tăng dần/giảm dần ngặt, xâu toàn ký tự giống nhau, số nguyên tố lớn, số chính phương...).
-   - Test #10 - #15: Các bộ dữ liệu sinh ngẫu nhiên đa dạng giá trị tuân thủ chính xác 100% ràng buộc của Subtask 1.
-   - Test #16 - #20: Các test LỚN chạm trần giới hạn tối đa của Subtask cuối (ví dụ giá trị chạm mốc 10^9, 10^12, 10^14 để bẫy tràn số 32-bit int; hoặc mảng/xâu kích thước lớn) tuân thủ tuyệt đối ràng buộc đề bài.
-3. Cung cấp thêm "testGeneratorJs": thân hàm JavaScript trả về mảng các chuỗi input ngẫu nhiên & biên hợp lệ theo đúng ràng buộc đề bài (dùng làm nguồn dự phòng nếu cần).
-
-${instruction}
-
-YÊU CẦU ĐỊNH DẠNG JSON TRẢ VỀ (Chỉ trả về JSON thuần, không bọc markdown):
-{
-  "examId": "THCS-${Date.now().toString().slice(-5)}",
-  "modeLabel": "${modeLabel}",
-  "title": "Tên đề thi phù hợp...",
-  "problems": [
-    {
-      "id": 1,
-      "fileCode": "CAU1",
-      "topic": "Tên chủ đề...",
-      "cognitiveLevel": "Biết: 100%",
-      "points": 4.0,
-      "title": "Câu 1. (4,0 điểm) Tên bài toán",
-      "statement": "Mô tả đề bài tiếng Việt rõ ràng, mạch lạc, dùng thẻ <b> in đậm biến...",
-      "inputDesc": "Mô tả dữ liệu vào từ bàn phím (stdin) và ghi rõ giới hạn ràng buộc...",
-      "outputDesc": "Mô tả kết quả ghi ra màn hình (stdout)...",
-      "examples": [
-        { "input": "...", "output": "...", "explain": "Giải thích chi tiết ví dụ..." }
-      ],
-      "constraints": ["Subtask 1 (...% số test): ...", "Subtask 2 (...% số test): ..."],
-      "referenceJs": "Đoạn thân hàm JavaScript nhận biến chuỗi 'input' và return chuỗi kết quả chuẩn xác 100% (chỉ dùng JavaScript thuần, dùng BigInt nếu kết quả hoặc biến vượt quá 2*10^9).",
-      "testGeneratorJs": "Đoạn thân hàm JavaScript trả về mảng 15 chuỗi input ngẫu nhiên và trường hợp biên tuân thủ đúng ràng buộc đề bài.",
-      "tests": [
-        { "input": "test 1 input", "output": "test 1 exact output" }
-      ]
-    }
-  ]
-}
-Lưu ý: Toàn bộ 20 test trong "tests" phải tuân thủ nghiêm ngặt ràng buộc Input đã nêu trong đề bài và khớp 100% với kết quả của "referenceJs".`;
-
       const loadingTextEl = loadingBar.querySelector('p');
-      try {
-        const { text: rawJsonText, usedModel } = await callGeminiWithSmartFallback(
-          apiKey,
-          promptText,
-          0.7,
-          (msg) => { if (loadingTextEl) loadingTextEl.innerHTML = msg; }
-        );
-        const generatedExam = JSON.parse(rawJsonText);
 
-        if (!generatedExam.problems || generatedExam.problems.length !== 5) {
-          throw new Error('Dữ liệu AI trả về chưa đủ 5 câu hỏi.');
+      try {
+        const generatedProblems = [];
+        const existingTitles = [];
+        let lastUsedModel = '';
+
+        for (let i = 0; i < slots.length; i++) {
+          const slot = slots[i];
+          const { prob, usedModel } = await generateSingleSlotProblemWithRetry(
+            apiKey,
+            slot,
+            theme,
+            diff,
+            existingTitles,
+            (statusHtml) => {
+              if (loadingTextEl) {
+                loadingTextEl.innerHTML = `<span class="text-amber-300">[Tiến độ ${i}/5 câu hoàn thành]</span><br>${statusHtml}`;
+              }
+            }
+          );
+          generatedProblems.push(prob);
+          existingTitles.push(prob.title);
+          lastUsedModel = usedModel;
         }
 
-        generatedExam.modeLabel = modeLabel;
-        generatedExam.problems.forEach((p, idx) => {
-          p.id = idx + 1;
-          p.fileCode = `CAU${idx + 1}`;
-          p.points = 4.0;
-          ensureTwentyVerifiedTests(p);
-        });
+        const examTitle = selectedGenOption === 'OPTION_2_FULL_MATRIX'
+          ? `Đề luyện HSG Tin học THCS — ${theme || 'Chuẩn Ma Trận 5 Câu'}`
+          : `Đề chuyên đề HSG THCS — ${slots[0].topic} (${theme || '5 Câu - 20đ'})`;
 
-        // Tự động lưu đề mới vào Kho Lưu Trữ (đề cũ vẫn nằm nguyên trong kho)
+        const generatedExam = {
+          examId: `THCS-${Date.now().toString().slice(-5)}`,
+          modeLabel,
+          title: examTitle,
+          problems: generatedProblems
+        };
+
         const next = JSON.parse(JSON.stringify(appState));
         if (!Array.isArray(next.examBank)) next.examBank = [];
-        next.examBank.push(createBankEntry(generatedExam, `AI (${usedModel})`));
+        next.examBank.push(createBankEntry(generatedExam, `AI từng câu (${lastUsedModel})`));
         next.exam = generatedExam;
         saveAppState(next);
 
         closeGeminiGeneratorModal();
         const totalTests = generatedExam.problems.reduce((sum, p) => sum + (p.tests?.length || 0), 0);
-        alert(`🎉 Thành công qua mô hình [${usedModel}]!\nĐã sinh đề "${generatedExam.title}" (5 câu • ${totalTests} Test ngẫu nhiên & biên lớn) và tự động lưu vào Kho Lưu Trữ Đề Thi!`);
+        alert(`🎉 Hoàn thành trọn vẹn 5/5 câu qua mô hình [${lastUsedModel}]!
+Đã sinh đề "${generatedExam.title}" (${totalTests} Test ngẫu nhiên & biên lớn) và tự động lưu vào Kho Lưu Trữ Đề Thi!`);
       } catch (err) {
         alert('Không thể sinh đề từ Gemini AI: ' + err.message);
       } finally {
@@ -1727,37 +1831,25 @@ Lưu ý: Toàn bộ 20 test trong "tests" phải tuân thủ nghiêm ngặt ràn
         btn.innerHTML = '⏳ Đang đổi (20 test)...';
       }
 
-      const promptText = `Bạn là chuyên gia ra đề thi Học sinh giỏi môn Tin học cấp THCS.
-Hãy thay thế bài toán cũ "${oldProb.title}" bằng một bài toán MỚI HOÀN TOÀN (4,0 điểm) giữ nguyên chủ đề "${oldProb.topic}" và cấp độ tư duy "${oldProb.cognitiveLevel || 'Chuẩn THCS'}".
-Quy định bắt buộc:
-- Nhập xuất chuẩn bàn phím/màn hình (stdin/stdout), không dùng tệp.
-- Sinh ĐÚNG 20 TEST CASE trong mảng "tests" gồm: Test ví dụ, các trường hợp biên đặc biệt nhất (N nhỏ nhất, kết quả 0/-1, phần tử bằng nhau, tăng/giảm ngặt), các test số ngẫu nhiên tuân thủ ràng buộc, và các test LỚN chạm trần giới hạn đề bài (bẫy tràn số 32-bit int bằng BigInt).
-
-Trả về JSON thuần (1 đối tượng câu hỏi duy nhất):
-{
-  "id": ${oldProb.id},
-  "fileCode": "CAU${oldProb.id}",
-  "topic": "${oldProb.topic}",
-  "cognitiveLevel": "${oldProb.cognitiveLevel || 'Chuẩn THCS'}",
-  "points": 4.0,
-  "title": "Câu ${oldProb.id}. (4,0 điểm) Tên bài mới",
-  "statement": "Đề bài tiếng Việt...",
-  "inputDesc": "Mô tả input và giới hạn ràng buộc...",
-  "outputDesc": "Mô tả output...",
-  "examples": [ { "input": "...", "output": "...", "explain": "..." } ],
-  "constraints": ["Subtask 1...", "Subtask 2..."],
-  "referenceJs": "Thân hàm JS nhận 'input' và return chuỗi kết quả (dùng BigInt nếu số lớn)...",
-  "testGeneratorJs": "Thân hàm JS trả về mảng 15 input ngẫu nhiên & biên hợp lệ...",
-  "tests": [ { "input": "...", "output": "..." } ]
-}`;
+      const slot = {
+        id: oldProb.id,
+        topic: oldProb.topic,
+        cognitiveLevel: oldProb.cognitiveLevel || 'Chuẩn THCS',
+        detail: `Tạo bài toán mới hoàn toàn cùng chủ đề "${oldProb.topic}" và mức độ "${oldProb.cognitiveLevel || 'Chuẩn THCS'}".`
+      };
+      const otherTitles = appState.exam.problems.map(p => p.title);
 
       try {
-        const { text: rawJsonText, usedModel } = await callGeminiWithSmartFallback(apiKey, promptText, 0.75);
-        const newProb = JSON.parse(rawJsonText);
-        newProb.id = oldProb.id;
-        newProb.fileCode = `CAU${oldProb.id}`;
-        newProb.points = 4.0;
-        ensureTwentyVerifiedTests(newProb);
+        const { prob: newProb, usedModel } = await generateSingleSlotProblemWithRetry(
+          apiKey,
+          slot,
+          'Bài toán thực tế & thuật toán THCS',
+          'THCS_STANDARD',
+          otherTitles,
+          (statusHtml) => {
+            if (btn) btn.innerHTML = '⏳ ' + statusHtml.replace(/<[^>]+>/g, '').slice(0, 28) + '...';
+          }
+        );
 
         const next = JSON.parse(JSON.stringify(appState));
         next.exam.problems[probIdx] = newProb;
@@ -1933,7 +2025,7 @@ Trả về JSON thuần theo mẫu:
             0.1,
             (msg) => { consoleBox.innerHTML = `<p class="text-indigo-300 animate-pulse">⏳ ${msg}</p>`; }
           );
-          const parsed = JSON.parse(judgeRaw || '{}');
+          const parsed = safeParseGeminiJson(judgeRaw || '{}');
           return parsed.results || [];
         } catch (err) {
           consoleBox.innerHTML = `<p class="text-rose-400">Lỗi khi chấm bằng AI Judge: ${err.message}</p>`;
