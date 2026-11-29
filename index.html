@@ -194,32 +194,13 @@
         <label class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-amber-300 flex items-center gap-1.5 transition cursor-pointer" title="Nạp file đề (.json) từ máy tính">
           <i data-lucide="upload" class="w-4 h-4"></i> Nhập Đề (.json)
           <input type="file" accept=".json" onchange="importExamJson(event)" class="hidden">
-        </label>
-
-        <button onclick="openGeminiGeneratorModal()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-xs font-black shadow-lg flex items-center gap-1.5 transition">
-          <i data-lucide="sparkles" class="w-4 h-4 text-amber-300"></i> Dùng Gemini AI Sinh Đề Mới (2 Option)
-        </button>
-      </div>
-    </div>
-
-    <!-- Cảnh báo đồng bộ nếu chưa gắn Firebase -->
-    <div id="teacher-sync-warning-banner" class="bg-amber-950/40 border border-amber-500/40 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-start gap-3">
-        <i data-lucide="wifi-off" class="w-5 h-5 text-amber-400 shrink-0 mt-0.5"></i>
-        <div class="text-xs text-amber-200 space-y-1">
-          <p class="font-bold text-amber-300">Lưu ý đồng bộ từ xa cho học sinh trên máy tính/điện thoại khác:</p>
-          <p>Hiện tại hệ thống đang lưu cục bộ trên trình duyệt của bạn. Để học sinh từ xa mở lên thấy ngay đề mới tạo, hãy dán <strong>Firebase Realtime Database URL</strong> trong mục Cấu hình và bấm <strong>"Link Phòng Thi"</strong> gửi cho học sinh.</p>
-        </div>
-      </div>
-      <button onclick="openSettingsModal()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs shrink-0">
-        Kết Nối Đồng Bộ Ngay
-      </button>
-    </div>
-
-    <!-- Tabs chuyển đổi giữa: Quản lý 5 câu hỏi & Bộ Test | Bảng điểm Học sinh nộp bài -->
+    <!-- Tabs chuyển đổi giữa: Quản lý 5 câu hỏi & Bộ Test | Kho Lưu Trữ Đề Thi | Bảng điểm Học sinh nộp bài -->
     <div class="flex flex-wrap gap-2 border-b border-slate-800 pb-2">
       <button onclick="switchTeacherTab('QUESTIONS')" id="tab-btn-questions" class="px-4 py-2 rounded-xl bg-blue-600 text-white font-bold text-xs flex items-center gap-1.5">
-        <i data-lucide="book-open" class="w-4 h-4"></i> Nội Dung 5 Câu Hỏi (Thang 20đ) & Bộ Test
+        <i data-lucide="book-open" class="w-4 h-4"></i> Đề Đang Phát Hành (5 Câu • 20đ)
+      </button>
+      <button onclick="switchTeacherTab('EXAM_BANK')" id="tab-btn-exambank" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700 font-bold text-xs flex items-center gap-1.5">
+        <i data-lucide="archive" class="w-4 h-4 text-amber-400"></i> Kho Lưu Trữ Đề Thi (<span id="exambank-count-badge">1</span>)
       </button>
       <button onclick="switchTeacherTab('SUBMISSIONS')" id="tab-btn-submissions" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700 font-bold text-xs flex items-center gap-1.5">
         <i data-lucide="users" class="w-4 h-4"></i> Bài Nộp & Bảng Điểm Học Sinh (<span id="submission-count-badge">0</span>)
@@ -231,7 +212,26 @@
       <div id="teacher-questions-container" class="space-y-4"></div>
     </div>
 
-    <!-- TAB 2: DANH SÁCH BÀI NỘP CỦA HỌC SINH -->
+    <!-- TAB 2: KHO LƯU TRỮ & KHÔI PHỤC ĐỀ THI (EXAM BANK) -->
+    <div id="teacher-tab-exambank" class="hidden space-y-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+          <div>
+            <h3 class="font-extrabold text-sm md:text-base text-white flex items-center gap-2">
+              <i data-lucide="database" class="w-4 h-4 text-amber-400"></i> Kho Lưu Trữ Đề Thi Tự Động (Tối đa 50 đề)
+            </h3>
+            <p class="text-xs text-slate-400 mt-0.5">Mọi đề sinh bằng Gemini AI hoặc nhập từ file JSON đều được tự động lưu tại đây để khôi phục bất kỳ lúc nào.</p>
+          </div>
+          <button onclick="saveCurrentExamSnapshotToBank()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs flex items-center gap-1.5 shadow transition">
+            <i data-lucide="bookmark-plus" class="w-4 h-4"></i> Lưu Bản Sao Đề Hiện Tại Vào Kho
+          </button>
+        </div>
+
+        <div id="teacher-exambank-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+    </div>
+
+    <!-- TAB 3: DANH SÁCH BÀI NỘP CỦA HỌC SINH -->
     <div id="teacher-tab-submissions" class="hidden space-y-4">
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl overflow-x-auto">
         <div class="flex items-center justify-between mb-4">
@@ -596,6 +596,26 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL XEM TRƯỚC ĐỀ THI TRONG KHO LƯU TRỮ ==================== -->
+  <div id="exambank-preview-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-slate-900 border border-indigo-500/50 rounded-2xl max-w-4xl w-full p-6 shadow-2xl space-y-4 my-8">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <span class="px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 text-[11px] font-bold">XEM TRƯỚC ĐỀ TRONG KHO</span>
+          <h3 class="font-extrabold text-base text-white mt-1" id="preview-bank-title">Tên đề thi</h3>
+        </div>
+        <button onclick="document.getElementById('exambank-preview-modal').classList.add('hidden')" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="preview-bank-body" class="space-y-3 max-h-[62vh] overflow-y-auto pr-1 text-xs"></div>
+      <div class="flex justify-end gap-2 pt-3 border-t border-slate-800">
+        <button onclick="document.getElementById('exambank-preview-modal').classList.add('hidden')" class="px-4 py-2 rounded-xl border border-slate-700 text-xs font-semibold text-slate-300">Đóng</button>
+        <button id="preview-bank-activate-btn" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black flex items-center gap-1.5">
+          <i data-lucide="check-circle" class="w-4 h-4"></i> Phát Hành Đề Này Cho Học Sinh
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
     // ==================== HỆ THỐNG THÔNG BÁO TOAST & CONFIRM THAY CHO ALERT() ====================
     function showToast(message, type = 'INFO') {
@@ -857,10 +877,48 @@ return String(best);`,
     };
 
     // ==================== STATE TOÀN CỤC & ĐỒNG BỘ TỪ XA QUA URL (?fb=...&room=...) ====================
+    function createInitialExamBank() {
+      return [
+        {
+          bankId: 'BANK-STD-2026',
+          exam: OFFICIAL_THCS_SAMPLE_EXAM,
+          savedAt: 'Mặc định hệ thống',
+          sourceType: 'Đề mẫu chuẩn'
+        }
+      ];
+    }
+
     let appState = JSON.parse(localStorage.getItem('lc_hsg_thcs_v2')) || {
       exam: OFFICIAL_THCS_SAMPLE_EXAM,
+      examBank: createInitialExamBank(),
       submissions: []
     };
+
+    // Đảm bảo dữ liệu cũ nâng cấp lên luôn có sẵn mảng examBank chứa đề hiện tại + đề mẫu chuẩn
+    function ensureExamBankIntegrity(state) {
+      if (!Array.isArray(state.examBank) || state.examBank.length === 0) {
+        state.examBank = createInitialExamBank();
+      }
+      if (state.exam && state.exam.examId && !state.examBank.some(item => item.exam?.examId === state.exam.examId)) {
+        state.examBank.unshift({
+          bankId: 'BANK-' + state.exam.examId,
+          exam: JSON.parse(JSON.stringify(state.exam)),
+          savedAt: new Date().toLocaleTimeString('vi-VN') + ' ' + new Date().toLocaleDateString('vi-VN'),
+          sourceType: 'Đề đã tạo trước đó'
+        });
+      }
+      if (!state.examBank.some(item => item.exam?.examId === OFFICIAL_THCS_SAMPLE_EXAM.examId)) {
+        state.examBank.push({
+          bankId: 'BANK-STD-2026',
+          exam: OFFICIAL_THCS_SAMPLE_EXAM,
+          savedAt: 'Mặc định hệ thống',
+          sourceType: 'Đề mẫu chuẩn'
+        });
+      }
+      return state;
+    }
+
+    appState = ensureExamBankIntegrity(appState);
 
     let currentSession = null;
     let activeProblemIdx = 0;
@@ -912,13 +970,13 @@ return String(best);`,
     });
 
     function saveAppState(newState, pushToRemote = true) {
-      appState = newState;
+      appState = ensureExamBankIntegrity(newState);
       localStorage.setItem('lc_hsg_thcs_v2', JSON.stringify(appState));
 
       if (fbRef && pushToRemote) {
         fbRef.set(appState)
           .then(() => {
-            showToast('☁️ Đã đồng bộ đề & dữ liệu lên đám mây cho học sinh từ xa!', 'SUCCESS');
+            showToast('☁️ Đã đồng bộ đề & kho lưu trữ lên đám mây cho học sinh từ xa!', 'SUCCESS');
           })
           .catch((err) => {
             showToast('⚠️ Lỗi ghi dữ liệu lên Firebase: ' + err.message + '. Hãy kiểm tra mục Rules (.read: true, .write: true)!', 'ERROR');
@@ -927,6 +985,23 @@ return String(best);`,
 
       if (currentSession?.role === 'TEACHER') renderTeacherView();
       if (currentSession?.role === 'STUDENT') renderStudentProblem(activeProblemIdx);
+    }
+
+    // Hàm thêm đề thi vào Kho Lưu Trữ (tối đa 50 đề, tránh trùng lặp)
+    function pushExamToBank(stateObj, examObj, sourceType) {
+      ensureExamBankIntegrity(stateObj);
+      const clonedExam = JSON.parse(JSON.stringify(examObj));
+      // Nếu trùng examId thì cập nhật lại vị trí lên đầu
+      stateObj.examBank = stateObj.examBank.filter(item => item.exam?.examId !== clonedExam.examId);
+      stateObj.examBank.unshift({
+        bankId: 'BANK-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        exam: clonedExam,
+        savedAt: new Date().toLocaleTimeString('vi-VN') + ' ' + new Date().toLocaleDateString('vi-VN'),
+        sourceType: sourceType
+      });
+      if (stateObj.examBank.length > 50) {
+        stateObj.examBank = stateObj.examBank.slice(0, 50);
+      }
     }
 
     function initFirebaseSync(isFromInviteLink = false) {
@@ -957,7 +1032,7 @@ return String(best);`,
             const val = snap.val();
             if (val && val.exam && Array.isArray(val.exam.problems)) {
               const oldExamId = appState.exam?.examId;
-              appState = val;
+              appState = ensureExamBankIntegrity(val);
               localStorage.setItem('lc_hsg_thcs_v2', JSON.stringify(appState));
               if (currentSession?.role === 'TEACHER') renderTeacherView();
               if (currentSession?.role === 'STUDENT') {
@@ -1040,13 +1115,15 @@ return String(best);`,
           if (!parsed.problems || parsed.problems.length !== 5) {
             throw new Error('File đề không hợp lệ (Cần đủ 5 câu hỏi).');
           }
+          if (!parsed.examId) parsed.examId = 'JSON-' + Date.now().toString().slice(-5);
           const next = JSON.parse(JSON.stringify(appState));
           next.exam = parsed;
+          pushExamToBank(next, parsed, 'Nhập từ file JSON');
           saveAppState(next, true);
           studentScores = [0, 0, 0, 0, 0];
           localStorage.setItem('lc_hsg_student_scores_v2', JSON.stringify(studentScores));
           if (currentSession?.role === 'STUDENT') renderStudentProblem(0);
-          showToast('✅ Đã nạp thành công đề thi: <strong>' + parsed.title + '</strong>', 'SUCCESS');
+          showToast('✅ Đã nạp & lưu vào Kho đề thi: <strong>' + parsed.title + '</strong>', 'SUCCESS');
         } catch (err) {
           showToast('❌ Lỗi đọc file đề: ' + err.message, 'ERROR');
         }
@@ -1118,22 +1195,25 @@ return String(best);`,
     // ==================== GIAO DIỆN GIÁO VIÊN ====================
     function switchTeacherTab(tab) {
       document.getElementById('teacher-tab-questions').classList.toggle('hidden', tab !== 'QUESTIONS');
+      document.getElementById('teacher-tab-exambank').classList.toggle('hidden', tab !== 'EXAM_BANK');
       document.getElementById('teacher-tab-submissions').classList.toggle('hidden', tab !== 'SUBMISSIONS');
 
-      document.getElementById('tab-btn-questions').className = tab === 'QUESTIONS'
-        ? 'px-4 py-2 rounded-xl bg-blue-600 text-white font-bold text-xs flex items-center gap-1.5'
-        : 'px-4 py-2 rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700 font-bold text-xs flex items-center gap-1.5';
+      const activeCls = 'px-4 py-2 rounded-xl bg-blue-600 text-white font-bold text-xs flex items-center gap-1.5';
+      const inactiveCls = 'px-4 py-2 rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700 font-bold text-xs flex items-center gap-1.5';
 
-      document.getElementById('tab-btn-submissions').className = tab === 'SUBMISSIONS'
-        ? 'px-4 py-2 rounded-xl bg-blue-600 text-white font-bold text-xs flex items-center gap-1.5'
-        : 'px-4 py-2 rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700 font-bold text-xs flex items-center gap-1.5';
+      document.getElementById('tab-btn-questions').className = tab === 'QUESTIONS' ? activeCls : inactiveCls;
+      document.getElementById('tab-btn-exambank').className = tab === 'EXAM_BANK' ? activeCls : inactiveCls;
+      document.getElementById('tab-btn-submissions').className = tab === 'SUBMISSIONS' ? activeCls : inactiveCls;
+      if (window.lucide) lucide.createIcons();
     }
 
     function renderTeacherView() {
       document.getElementById('teacher-current-exam-title').innerText = appState.exam.title;
       document.getElementById('teacher-exam-mode-badge').innerText = appState.exam.modeLabel || 'Đề chuẩn ma trận THCS (20 điểm)';
       const subs = appState.submissions || [];
+      const bank = appState.examBank || [];
       document.getElementById('submission-count-badge').innerText = subs.length;
+      document.getElementById('exambank-count-badge').innerText = bank.length;
 
       const qContainer = document.getElementById('teacher-questions-container');
       qContainer.innerHTML = '';
@@ -1175,6 +1255,8 @@ return String(best);`,
         `;
       });
 
+      renderExamBankList();
+
       const tbody = document.getElementById('submissions-table-body');
       tbody.innerHTML = '';
       if (subs.length === 0) {
@@ -1202,6 +1284,166 @@ return String(best);`,
         });
       }
       if (window.lucide) lucide.createIcons();
+    }
+
+    // ==================== QUẢN LÝ KHO LƯU TRỮ & KHÔI PHỤC ĐỀ THI ====================
+    function renderExamBankList() {
+      const container = document.getElementById('teacher-exambank-list');
+      if (!container) return;
+      const bank = appState.examBank || [];
+      const currentId = appState.exam?.examId;
+
+      if (bank.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-400 col-span-2 text-center py-6">Kho đề trống.</p>`;
+        return;
+      }
+
+      container.innerHTML = bank.map((item, idx) => {
+        const ex = item.exam;
+        const isCurrent = ex.examId === currentId;
+        const isProtected = ex.examId === OFFICIAL_THCS_SAMPLE_EXAM.examId;
+        const badgeColor = item.sourceType.includes('Gemini')
+          ? 'bg-purple-500/20 border-purple-400/40 text-purple-300'
+          : (item.sourceType === 'Đề mẫu chuẩn' ? 'bg-blue-500/20 border-blue-400/40 text-blue-300' : 'bg-amber-500/20 border-amber-400/40 text-amber-300');
+
+        return `
+          <div class="p-4 rounded-2xl border ${isCurrent ? 'bg-emerald-950/25 border-emerald-500/70 ring-1 ring-emerald-500/40' : 'bg-slate-950/80 border-slate-800 hover:border-slate-700'} flex flex-col justify-between gap-3 transition">
+            <div class="space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-1.5">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  ${isCurrent
+                    ? `<span class="px-2.5 py-0.5 rounded-full bg-emerald-500 text-slate-950 text-[10px] font-black uppercase flex items-center gap-1">● ĐANG PHÁT HÀNH</span>`
+                    : `<span class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 text-[10px] font-bold">Đã lưu trữ</span>`
+                  }
+                  <span class="px-2 py-0.5 rounded border text-[10px] font-bold ${badgeColor}">${item.sourceType}</span>
+                </div>
+                <span class="mono text-[10px] text-slate-400">Mã: ${ex.examId || 'N/A'}</span>
+              </div>
+
+              <h4 class="font-extrabold text-sm text-white leading-snug">${ex.title}</h4>
+              <p class="text-[11px] text-slate-400 flex items-center gap-1">
+                <i data-lucide="clock" class="w-3 h-3"></i> Lưu lúc: ${item.savedAt}
+              </p>
+
+              <div class="bg-slate-900/90 border border-slate-800/90 rounded-xl p-2.5 space-y-1 text-[11px] text-slate-300">
+                ${(ex.problems || []).map(p => `
+                  <div class="truncate">
+                    <span class="text-amber-400 font-bold">Câu ${p.id}:</span> ${p.title.replace(/^Câu \d+\.\s*\(4,0 điểm\)\s*/i, '')}
+                    <span class="text-slate-500">(${p.topic})</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
+              <div class="flex items-center gap-1.5">
+                <button onclick="previewExamFromBank(${idx})" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-bold flex items-center gap-1 transition">
+                  <i data-lucide="eye" class="w-3.5 h-3.5 text-blue-400"></i> Xem trước
+                </button>
+                <button onclick="downloadBankExamJson(${idx})" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 text-[11px] font-bold flex items-center gap-1 transition" title="Tải file JSON đề này">
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i> JSON
+                </button>
+                ${(!isCurrent && !isProtected) ? `
+                  <button onclick="deleteExamFromBank(${idx})" class="px-2 py-1.5 rounded-lg bg-rose-950/60 hover:bg-rose-900 text-rose-300 text-[11px] font-bold transition" title="Xóa đề này khỏi kho">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  </button>
+                ` : ''}
+              </div>
+
+              ${isCurrent
+                ? `<span class="text-[11px] font-bold text-emerald-400">✓ Học sinh đang làm đề này</span>`
+                : `<button onclick="restoreExamFromBank(${idx})" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-black flex items-center gap-1 shadow transition">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Khôi Phục & Phát Hành
+                  </button>`
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function saveCurrentExamSnapshotToBank() {
+      const next = JSON.parse(JSON.stringify(appState));
+      const snapExam = JSON.parse(JSON.stringify(next.exam));
+      snapExam.examId = 'SNAP-' + Date.now().toString().slice(-5);
+      pushExamToBank(next, snapExam, 'Bản sao lưu thủ công');
+      saveAppState(next, true);
+      showToast('💾 Đã lưu bản sao đề hiện tại vào Kho Lưu Trữ!', 'SUCCESS');
+    }
+
+    function restoreExamFromBank(bankIdx) {
+      const item = appState.examBank?.[bankIdx];
+      if (!item) return;
+
+      showConfirmDialog(
+        'Khôi phục & Phát hành đề thi',
+        `Bạn muốn đặt đề "${item.exam.title}" làm đề thi hiện tại cho học sinh làm bài?`,
+        () => {
+          const next = JSON.parse(JSON.stringify(appState));
+          next.exam = JSON.parse(JSON.stringify(item.exam));
+          saveAppState(next, true);
+          document.getElementById('exambank-preview-modal').classList.add('hidden');
+          switchTeacherTab('QUESTIONS');
+          showToast(`🚀 Đã khôi phục & phát hành đề: <strong>${item.exam.title}</strong>!`, 'SUCCESS');
+        }
+      );
+    }
+
+    function previewExamFromBank(bankIdx) {
+      const item = appState.examBank?.[bankIdx];
+      if (!item) return;
+      const ex = item.exam;
+      document.getElementById('preview-bank-title').innerText = `${ex.title} (${item.sourceType} • ${item.savedAt})`;
+      const body = document.getElementById('preview-bank-body');
+      body.innerHTML = (ex.problems || []).map(p => `
+        <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <strong class="text-amber-300 text-sm">${p.title}</strong>
+            <span class="px-2 py-0.5 rounded bg-slate-800 text-blue-300 text-[11px] font-bold">${p.topic}</span>
+          </div>
+          <div class="text-slate-300 leading-relaxed">${p.statement}</div>
+          <div class="text-[11px] text-slate-400 pt-1 border-t border-slate-900">
+            <strong>Input:</strong> ${p.inputDesc} | <strong>Output:</strong> ${p.outputDesc}
+          </div>
+        </div>
+      `).join('');
+
+      const actBtn = document.getElementById('preview-bank-activate-btn');
+      actBtn.onclick = () => restoreExamFromBank(bankIdx);
+      document.getElementById('exambank-preview-modal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function downloadBankExamJson(bankIdx) {
+      const item = appState.examBank?.[bankIdx];
+      if (!item) return;
+      const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(item.exam, null, 2));
+      const dlAnchor = document.createElement('a');
+      dlAnchor.setAttribute('href', dataStr);
+      dlAnchor.setAttribute('download', `${item.exam.examId || 'De_HSG_THCS'}.json`);
+      document.body.appendChild(dlAnchor);
+      dlAnchor.click();
+      dlAnchor.remove();
+      showToast(`📥 Đã tải xuống file JSON: ${item.exam.title}`, 'SUCCESS');
+    }
+
+    function deleteExamFromBank(bankIdx) {
+      const item = appState.examBank?.[bankIdx];
+      if (!item) return;
+      if (item.exam.examId === appState.exam?.examId) {
+        showToast('⚠️ Không thể xóa đề đang phát hành cho học sinh!', 'WARNING');
+        return;
+      }
+      showConfirmDialog(
+        'Xóa đề khỏi Kho Lưu Trữ',
+        `Bạn có chắc chắn muốn xóa vĩnh viễn đề "${item.exam.title}" khỏi kho lưu trữ?`,
+        () => {
+          const next = JSON.parse(JSON.stringify(appState));
+          next.examBank.splice(bankIdx, 1);
+          saveAppState(next, true);
+          showToast('🗑️ Đã xóa đề khỏi Kho Lưu Trữ.', 'INFO');
+        }
+      );
     }
 
     function viewSubmissionDetail(idx) {
@@ -1495,10 +1737,14 @@ Mỗi câu phải có ĐÚNG 10 test cases trong mảng "tests" (bao gồm cả 
 
         const next = JSON.parse(JSON.stringify(appState));
         next.exam = generatedExam;
+        const sourceTag = selectedGeminiOption === 'OPTION_FULL_MATRIX'
+          ? 'Gemini AI - Trọn gói'
+          : 'Gemini AI - Theo chuyên đề';
+        pushExamToBank(next, generatedExam, sourceTag);
         saveAppState(next, true);
 
         closeGeminiGeneratorModal();
-        showToast(`🎉 Đã sinh đề 5 câu (20 điểm) qua [${usedModel}]: <strong>${generatedExam.title}</strong>`, 'SUCCESS');
+        showToast(`🎉 Đã sinh đề 5 câu (20đ) & tự động lưu vào Kho đề qua [${usedModel}]: <strong>${generatedExam.title}</strong>`, 'SUCCESS');
       } catch (err) {
         showToast('❌ Không thể sinh đề từ Gemini AI: ' + err.message, 'ERROR');
       } finally {
@@ -1554,8 +1800,9 @@ Trả về JSON thuần cho đúng 1 đối tượng problem:
         const next = JSON.parse(JSON.stringify(appState));
         next.exam.problems[qIdx] = newProb;
         next.exam.examId = 'THCS-' + Date.now().toString().slice(-5);
+        pushExamToBank(next, next.exam, 'Gemini AI - Đổi mới câu');
         saveAppState(next, true);
-        showToast(`✅ Đã đổi mới Câu ${qIdx + 1} thành công bằng [${usedModel}]!`, 'SUCCESS');
+        showToast(`✅ Đã đổi mới Câu ${qIdx + 1} & lưu bản mới vào Kho đề bằng [${usedModel}]!`, 'SUCCESS');
       } catch (err) {
         showToast('❌ Lỗi đổi mới câu hỏi: ' + err.message, 'ERROR');
       } finally {
