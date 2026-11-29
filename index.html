@@ -582,11 +582,11 @@
             </button>
           </div>
           <select id="cfg-gemini-model" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-xs font-mono text-blue-300 focus:outline-none focus:border-blue-400">
-            <option value="AUTO">✨ TỰ ĐỘNG CHỌN MODEL SẴN SÀNG NHẤT (Khuyên dùng)</option>
+            <option value="AUTO">✨ TỰ ĐỘNG CHỌN MODEL FLASH MỚI NHẤT (Khuyên dùng)</option>
+            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Siêu nhanh - Khuyên dùng)</option>
+            <option value="gemini-3.5-flash">gemini-3.5-flash</option>
             <option value="gemini-2.5-flash">gemini-2.5-flash</option>
             <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
-            <option value="gemini-2.5-pro">gemini-2.5-pro</option>
-            <option value="gemini-2.0-flash">gemini-2.0-flash</option>
           </select>
           <div id="model-scan-result" class="mt-1 text-[11px] text-slate-400">Tự động xoay vòng model nếu bị quá tải.</div>
         </div>
@@ -1423,11 +1423,12 @@ return String(best);`,
     }
     function closeGeminiGeneratorModal() { document.getElementById('gemini-modal').classList.add('hidden'); }
 
-    const FAST_GEMINI_MODELS = [
+    const DEFAULT_FLASH_MODELS = [
+      'gemini-3.5-flash-lite',
+      'gemini-3.5-flash',
+      'gemini-3-flash-preview',
       'gemini-2.5-flash',
-      'gemini-2.5-flash-lite',
-      'gemini-2.0-flash',
-      'gemini-2.0-flash-lite'
+      'gemini-2.5-flash-lite'
     ];
 
     async function fetchSupportedModelsForKey(apiKey) {
@@ -1438,16 +1439,43 @@ return String(best);`,
           signal: controller.signal
         });
         clearTimeout(tid);
-        if (!res.ok) return FAST_GEMINI_MODELS;
+        if (!res.ok) return DEFAULT_FLASH_MODELS;
         const data = await res.json();
         const rawNames = (data.models || [])
           .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
-          .map(m => m.name.replace(/^models\//, ''));
-        // Chỉ giữ lại các model Flash tốc độ cao (tránh Pro/Experimental gây treo 15 phút)
-        const fastMatched = FAST_GEMINI_MODELS.filter(m => rawNames.includes(m));
-        return fastMatched.length > 0 ? fastMatched : FAST_GEMINI_MODELS;
+          .map(m => m.name.replace(/^models\//, ''))
+          .filter(name =>
+            name.startsWith('gemini-') &&
+            name.includes('flash') &&
+            !name.includes('gemini-1.') &&
+            !name.includes('gemini-2.0') &&
+            !name.includes('embedding') &&
+            !name.includes('imagen') &&
+            !name.includes('tts') &&
+            !name.includes('audio') &&
+            !name.includes('robotics')
+          );
+
+        const priority = [
+          'gemini-3.5-flash-lite',
+          'gemini-3.5-flash',
+          'gemini-3-flash-preview',
+          'gemini-2.5-flash',
+          'gemini-2.5-flash-lite',
+          'gemini-flash-latest'
+        ];
+        rawNames.sort((a, b) => {
+          const ia = priority.indexOf(a);
+          const ib = priority.indexOf(b);
+          if (ia !== -1 && ib !== -1) return ia - ib;
+          if (ia !== -1) return -1;
+          if (ib !== -1) return 1;
+          return b.localeCompare(a);
+        });
+        const topList = rawNames.slice(0, 5);
+        return topList.length > 0 ? topList : DEFAULT_FLASH_MODELS;
       } catch (e) {
-        return FAST_GEMINI_MODELS;
+        return DEFAULT_FLASH_MODELS;
       }
     }
 
@@ -1459,16 +1487,16 @@ return String(best);`,
         statusDiv.innerHTML = '<span class="text-rose-400">⚠️ Vui lòng dán API Key vào ô số 1 trước khi bấm Dò Model!</span>';
         return;
       }
-      statusDiv.innerHTML = '<span class="text-amber-300">⏳ Đang kiểm tra các Model Flash tốc độ cao...</span>';
+      statusDiv.innerHTML = '<span class="text-amber-300">⏳ Đang dò các Model Flash thế hệ mới từ Google...</span>';
       const available = await fetchSupportedModelsForKey(apiKey);
-      selectEl.innerHTML = `<option value="AUTO">✨ TỰ ĐỘNG CHỌN MODEL FLASH NHANH NHẤT (${available.length} model)</option>` +
+      selectEl.innerHTML = `<option value="AUTO">✨ TỰ ĐỘNG XOAY VÒNG (${available.length} model Flash mới nhất)</option>` +
         available.map(m => `<option value="${m}">${m}</option>`).join('');
-      statusDiv.innerHTML = `<span class="text-emerald-400">✅ Sẵn sàng <strong>${available.length}</strong> model tốc độ cao: <code>${available.join(', ')}</code></span>`;
+      statusDiv.innerHTML = `<span class="text-emerald-400">✅ Tìm thấy <strong>${available.length}</strong> model Flash hoạt động: <code>${available.join(', ')}</code></span>`;
     }
 
     async function callGeminiWithSmartFallback(apiKey, promptText, temperature = 0.65, onStatusUpdate = null) {
       const preferred = (localStorage.getItem('thcs_gemini_model') || 'AUTO').trim();
-      let candidateModels = [...FAST_GEMINI_MODELS];
+      let candidateModels = await fetchSupportedModelsForKey(apiKey);
       if (preferred && preferred !== 'AUTO') {
         candidateModels = [preferred, ...candidateModels.filter(m => m !== preferred)];
       }
